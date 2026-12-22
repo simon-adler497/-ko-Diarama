@@ -37,11 +37,11 @@ var _amb_slider: HSlider
 
 # Linke Steuerleiste
 var _env_name_lbl: Label
+var _env_info_lbl: Label
 var _env_val_lbl: Label
 var _env_bar: ProgressBar
 var _env_slider: HSlider
-var _env_desc_lbl: Label
-var _events_box: VBoxContainer
+var _events_grid: GridContainer
 var _event_buttons: Dictionary = {} # event_id -> Button
 var _adjust_section: VBoxContainer
 var _adjust_rows: VBoxContainer
@@ -445,38 +445,49 @@ func _build_hud() -> void:
 	)
 	tb.add_child(audio_cfg_btn)
 
-	# 2. LINKE LEISTE (Umweltfaktor + Ereignisse + Bestände + Forscher-Regler)
+	# 2. LINKE LEISTE (kompakt & ohne Scrollen im Entdecker- und Forscher-Modus)
 	_left_panel = PanelContainer.new()
 	_left_panel.anchor_left = 0.0
 	_left_panel.anchor_right = 0.0
 	_left_panel.anchor_top = 0.0
 	_left_panel.anchor_bottom = 1.0
 	_left_panel.offset_left = 10
-	_left_panel.offset_right = 286
-	_left_panel.offset_top = 66
-	_left_panel.offset_bottom = -10
+	_left_panel.offset_right = 296
+	_left_panel.offset_top = 64
+	_left_panel.offset_bottom = -8
+	_left_panel.add_theme_stylebox_override("panel", UITheme.make_box(UITheme.COL_BG_PANEL, UITheme.COL_BORDER, 12, 1, 9, 7))
 	_hud.add_child(_left_panel)
 
 	var left_scroll := ScrollContainer.new()
 	left_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	left_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	_left_panel.add_child(left_scroll)
 
 	var left_box := VBoxContainer.new()
 	left_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	left_box.add_theme_constant_override("separation", 8)
+	left_box.add_theme_constant_override("separation", 4)
 	left_scroll.add_child(left_box)
 
 	var env_hdr := HBoxContainer.new()
+	env_hdr.add_theme_constant_override("separation", 4)
 	left_box.add_child(env_hdr)
 	_env_name_lbl = Label.new()
 	_env_name_lbl.text = "Bodenfeuchte"
-	_env_name_lbl.add_theme_font_size_override("font_size", 15)
+	_env_name_lbl.add_theme_font_size_override("font_size", 13)
 	_env_name_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_env_name_lbl.mouse_filter = Control.MOUSE_FILTER_STOP
 	env_hdr.add_child(_env_name_lbl)
+
+	_env_info_lbl = Label.new()
+	_env_info_lbl.text = "(i)"
+	_env_info_lbl.mouse_filter = Control.MOUSE_FILTER_STOP
+	_env_info_lbl.add_theme_font_size_override("font_size", 12)
+	_env_info_lbl.add_theme_color_override("font_color", UITheme.COL_INFO)
+	env_hdr.add_child(_env_info_lbl)
 
 	_env_val_lbl = Label.new()
 	_env_val_lbl.text = "65 %"
-	_env_val_lbl.add_theme_font_size_override("font_size", 15)
+	_env_val_lbl.add_theme_font_size_override("font_size", 13)
 	env_hdr.add_child(_env_val_lbl)
 
 	_env_bar = ProgressBar.new()
@@ -484,7 +495,7 @@ func _build_hud() -> void:
 	_env_bar.max_value = 100.0
 	_env_bar.value = 65.0
 	_env_bar.show_percentage = false
-	_env_bar.custom_minimum_size = Vector2(0, 14)
+	_env_bar.custom_minimum_size = Vector2(0, 10)
 	left_box.add_child(_env_bar)
 
 	_env_slider = HSlider.new()
@@ -497,39 +508,36 @@ func _build_hud() -> void:
 	)
 	left_box.add_child(_env_slider)
 
-	_env_desc_lbl = Label.new()
-	_env_desc_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_env_desc_lbl.add_theme_font_size_override("font_size", 12)
-	_env_desc_lbl.add_theme_color_override("font_color", UITheme.COL_TEXT_MUTED)
-	left_box.add_child(_env_desc_lbl)
-
 	left_box.add_child(HSeparator.new())
 
 	var ev_hdr := Label.new()
 	ev_hdr.text = "Ereignisse & Maßnahmen"
-	ev_hdr.add_theme_font_size_override("font_size", 15)
+	ev_hdr.add_theme_font_size_override("font_size", 13)
 	left_box.add_child(ev_hdr)
 
-	_events_box = VBoxContainer.new()
-	_events_box.add_theme_constant_override("separation", 6)
-	left_box.add_child(_events_box)
+	# 2-Spalten-Raster spart viel Höhe, sodass nichts gescrollt werden muss!
+	_events_grid = GridContainer.new()
+	_events_grid.columns = 2
+	_events_grid.add_theme_constant_override("h_separation", 4)
+	_events_grid.add_theme_constant_override("v_separation", 4)
+	left_box.add_child(_events_grid)
 
-	# Direkte +/- Bestandsanpassung
+	# Direkte +/- Bestandsanpassung (kompakte Zeilen)
 	_adjust_section = VBoxContainer.new()
-	_adjust_section.add_theme_constant_override("separation", 5)
+	_adjust_section.add_theme_constant_override("separation", 2)
 	left_box.add_child(_adjust_section)
 	_adjust_section.add_child(HSeparator.new())
 	var adj_lbl := Label.new()
 	adj_lbl.text = "Bestände direkt verändern"
-	adj_lbl.add_theme_font_size_override("font_size", 14)
+	adj_lbl.add_theme_font_size_override("font_size", 13)
 	_adjust_section.add_child(adj_lbl)
 	_adjust_rows = VBoxContainer.new()
-	_adjust_rows.add_theme_constant_override("separation", 4)
+	_adjust_rows.add_theme_constant_override("separation", 2)
 	_adjust_section.add_child(_adjust_rows)
 
-	# Forscher-Schieberegler mit Info-Hover (ohne CSV-Export)
+	# Forscher-Schieberegler mit Info-Hover (kompakt ohne Scrollen)
 	_forscher_section = VBoxContainer.new()
-	_forscher_section.add_theme_constant_override("separation", 6)
+	_forscher_section.add_theme_constant_override("separation", 2)
 	left_box.add_child(_forscher_section)
 	_build_forscher_sliders()
 
@@ -791,7 +799,7 @@ func _build_forscher_sliders() -> void:
 	_forscher_section.add_child(HSeparator.new())
 	var f_hdr := Label.new()
 	f_hdr.text = "Forscher-Parameter"
-	f_hdr.add_theme_font_size_override("font_size", 14)
+	f_hdr.add_theme_font_size_override("font_size", 13)
 	f_hdr.add_theme_color_override("font_color", UITheme.COL_INFO)
 	_forscher_section.add_child(f_hdr)
 
@@ -825,13 +833,13 @@ func _build_forscher_sliders() -> void:
 		var tip_text: String = d[5]
 
 		var hdr_row := HBoxContainer.new()
-		hdr_row.add_theme_constant_override("separation", 6)
+		hdr_row.add_theme_constant_override("separation", 4)
 		_forscher_section.add_child(hdr_row)
 
 		var lbl := Label.new()
 		lbl.text = "%s: 100 %%" % d[0]
 		lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		lbl.add_theme_font_size_override("font_size", 12)
+		lbl.add_theme_font_size_override("font_size", 11)
 		lbl.tooltip_text = tip_text
 		lbl.mouse_filter = Control.MOUSE_FILTER_STOP
 		hdr_row.add_child(lbl)
@@ -841,7 +849,7 @@ func _build_forscher_sliders() -> void:
 		info_badge.text = "(i)"
 		info_badge.tooltip_text = tip_text
 		info_badge.mouse_filter = Control.MOUSE_FILTER_STOP
-		info_badge.add_theme_font_size_override("font_size", 12)
+		info_badge.add_theme_font_size_override("font_size", 11)
 		info_badge.add_theme_color_override("font_color", UITheme.COL_INFO)
 		hdr_row.add_child(info_badge)
 
@@ -873,9 +881,6 @@ func _build_overlays() -> void:
 	# 1. Nahrungsnetz-Overlay
 	_foodweb_overlay = FoodWebOverlay.new()
 	_foodweb_overlay.visible = false
-	_foodweb_overlay.species_node_clicked.connect(func(sid: String):
-		emit_signal("species_focus_requested", sid)
-	)
 	_foodweb_overlay.closed.connect(_sync_dimmer)
 	_center_control(_foodweb_overlay)
 	_root.add_child(_foodweb_overlay)
@@ -1083,27 +1088,40 @@ func _rebuild_habitat_controls() -> void:
 	var hab := sim.habitat
 	_habitat_title_lbl.text = str(hab.get("name", ""))
 
-	# Ereignis-Buttons aufbauen (ohne Emojis!)
-	for c in _events_box.get_children():
+	# Ereignis-Buttons kompakt im 2-Spalten-Raster aufbauen (ohne Emojis!)
+	for c in _events_grid.get_children():
 		c.queue_free()
 	_event_buttons.clear()
+
+	var compact_btn_norm := UITheme.make_box(Color(0.93, 0.95, 0.93, 1.0), UITheme.COL_BORDER, 7, 1, 6, 4)
+	var compact_btn_hover := UITheme.make_box(Color(0.86, 0.92, 0.88, 1.0), UITheme.COL_ACCENT, 7, 2, 6, 4)
+	var compact_btn_dis := UITheme.make_box(Color(0.88, 0.89, 0.88, 0.75), Color(0.80, 0.82, 0.80, 0.7), 7, 1, 6, 4)
 
 	for ev in hab.get("events", []):
 		var eid := str(ev["id"])
 		var btn := Button.new()
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		btn.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		btn.add_theme_font_size_override("font_size", 12)
+		btn.add_theme_stylebox_override("normal", compact_btn_norm)
+		btn.add_theme_stylebox_override("hover", compact_btn_hover)
+		btn.add_theme_stylebox_override("disabled", compact_btn_dis)
 		btn.text = _format_event_button_label(ev, 0.0)
-		btn.tooltip_text = HabitatData.get_localized(ev, "description", is_forscher)
+		btn.tooltip_text = "%s – %s" % [str(ev.get("name", "")), HabitatData.get_localized(ev, "description", is_forscher)]
 		var captured_id := eid
 		btn.pressed.connect(func(): _on_event_button_pressed(captured_id))
-		_events_box.add_child(btn)
+		_events_grid.add_child(btn)
 		_event_buttons[eid] = btn
 
-	# +/- Bestandszeilen
+	# +/- Bestandszeilen (kompakt ohne Scrollen)
 	for c in _adjust_rows.get_children():
 		c.queue_free()
 	_adjust_section.visible = true
 	_env_slider.visible = true
+
+	var tiny_norm := UITheme.make_box(Color(0.93, 0.95, 0.93, 1.0), UITheme.COL_BORDER, 6, 1, 6, 1)
+	var tiny_hover := UITheme.make_box(Color(0.86, 0.92, 0.88, 1.0), UITheme.COL_ACCENT, 6, 1, 6, 1)
 
 	for sp in sim.species_list:
 		var sid := str(sp["id"])
@@ -1113,12 +1131,15 @@ func _rebuild_habitat_controls() -> void:
 		var nm := Label.new()
 		nm.text = str(sp["name"])
 		nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		nm.add_theme_font_size_override("font_size", 13)
+		nm.add_theme_font_size_override("font_size", 12)
 		row.add_child(nm)
 
 		var b_minus := Button.new()
 		b_minus.text = "-"
-		b_minus.custom_minimum_size = Vector2(30, 0)
+		b_minus.custom_minimum_size = Vector2(26, 22)
+		b_minus.add_theme_font_size_override("font_size", 12)
+		b_minus.add_theme_stylebox_override("normal", tiny_norm)
+		b_minus.add_theme_stylebox_override("hover", tiny_hover)
 		b_minus.pressed.connect(func():
 			AudioMgr.play_sfx("click")
 			sim.adjust_species(sid, -step_amt)
@@ -1127,7 +1148,10 @@ func _rebuild_habitat_controls() -> void:
 
 		var b_plus := Button.new()
 		b_plus.text = "+"
-		b_plus.custom_minimum_size = Vector2(30, 0)
+		b_plus.custom_minimum_size = Vector2(26, 22)
+		b_plus.add_theme_font_size_override("font_size", 12)
+		b_plus.add_theme_stylebox_override("normal", tiny_norm)
+		b_plus.add_theme_stylebox_override("hover", tiny_hover)
 		b_plus.pressed.connect(func():
 			AudioMgr.play_sfx("click")
 			sim.adjust_species(sid, step_amt)
@@ -1205,8 +1229,10 @@ func set_forscher_mode(forscher: bool) -> void:
 		return
 
 	var env_cfg: Dictionary = sim.habitat.get("env_factor", {})
+	var env_tip := HabitatData.get_localized(env_cfg, "description", is_forscher)
 	_env_name_lbl.text = HabitatData.get_localized(env_cfg, "name", is_forscher)
-	_env_desc_lbl.text = HabitatData.get_localized(env_cfg, "description", is_forscher)
+	_env_name_lbl.tooltip_text = env_tip
+	_env_info_lbl.tooltip_text = env_tip
 
 	# Forscher-Schieberegler im Forscher-Modus anzeigen
 	_forscher_section.visible = is_forscher
@@ -1492,7 +1518,7 @@ func _on_viewport_resized() -> void:
 		return
 	var compact := vp.x < 1140.0
 	if _left_panel:
-		_left_panel.offset_right = 248 if compact else 286
+		_left_panel.offset_right = 264 if compact else 296
 	if _right_panel:
 		_right_panel.offset_left = -296 if compact else -336
 	if _start_col:
@@ -1500,7 +1526,7 @@ func _on_viewport_resized() -> void:
 	if _reflection_card:
 		_reflection_card.custom_minimum_size = Vector2(minf(680.0, vp.x - 40.0), minf(560.0, vp.y - 40.0))
 	if _foodweb_overlay:
-		_foodweb_overlay.custom_minimum_size = Vector2(minf(560.0, vp.x - 40.0), minf(420.0, vp.y - 40.0))
+		_foodweb_overlay.custom_minimum_size = Vector2(minf(780.0, vp.x - 40.0), minf(470.0, vp.y - 40.0))
 
 
 func _trend_label(t: String) -> String:
