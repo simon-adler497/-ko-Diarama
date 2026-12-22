@@ -78,7 +78,6 @@ var _selected_agent: Agent3D = null
 # Modale Overlays
 var _modal_dimmer: ColorRect
 var _foodweb_overlay: FoodWebOverlay
-var _reflection_card: ReflectionCard
 var _prediction_dialog: PanelContainer
 var _pred_title_lbl: Label
 var _pred_q_lbl: Label
@@ -92,7 +91,6 @@ var _result_dialog: PanelContainer
 var _res_title_lbl: Label
 var _res_body_lbl: Label
 var _res_action_btn: Button
-var _res_reflection_btn: Button
 
 
 func _ready() -> void:
@@ -425,14 +423,6 @@ func _build_hud() -> void:
 		_toggle_foodweb()
 	)
 	tb.add_child(_foodweb_btn)
-
-	var refl_btn := Button.new()
-	refl_btn.text = "Auswertung"
-	refl_btn.pressed.connect(func():
-		AudioMgr.play_sfx("click")
-		open_reflection_card("")
-	)
-	tb.add_child(refl_btn)
 
 	_audio_mute_btn = Button.new()
 	_audio_mute_btn.text = "Ton: An"
@@ -945,14 +935,7 @@ func _build_overlays() -> void:
 	_center_control(_foodweb_overlay)
 	_root.add_child(_foodweb_overlay)
 
-	# 2. Reflexions-Karte
-	_reflection_card = ReflectionCard.new()
-	_reflection_card.visible = false
-	_reflection_card.closed.connect(_sync_dimmer)
-	_center_control(_reflection_card)
-	_root.add_child(_reflection_card)
-
-	# 3. Vorhersage-Stopp-Popup (mit x und Abbrechen-Button!)
+	# 2. Vorhersage-Stopp-Popup (mit x und Abbrechen-Button!)
 	_prediction_dialog = PanelContainer.new()
 	_prediction_dialog.custom_minimum_size = Vector2(520, 240)
 	_prediction_dialog.add_theme_stylebox_override("panel", UITheme.make_box(UITheme.COL_BG_CARD, UITheme.COL_INFO, 14, 2, 18, 16))
@@ -1058,16 +1041,6 @@ func _build_overlays() -> void:
 	r_btns.add_theme_constant_override("separation", 10)
 	rbox.add_child(r_btns)
 
-	_res_reflection_btn = Button.new()
-	_res_reflection_btn.text = "Zur Reflexions-Karte"
-	UITheme.style_accent_button(_res_reflection_btn, UITheme.COL_INFO)
-	_res_reflection_btn.pressed.connect(func():
-		AudioMgr.play_sfx("click")
-		_result_dialog.visible = false
-		open_reflection_card(_res_title_lbl.text)
-	)
-	r_btns.add_child(_res_reflection_btn)
-
 	_res_action_btn = Button.new()
 	_res_action_btn.text = "Weiter"
 	UITheme.style_accent_button(_res_action_btn, UITheme.COL_ACCENT)
@@ -1104,7 +1077,6 @@ func _center_control(ctrl: Control) -> void:
 func _sync_dimmer() -> void:
 	var any_open := (
 		_foodweb_overlay.visible
-		or _reflection_card.visible
 		or _prediction_dialog.visible
 		or _result_dialog.visible
 	)
@@ -1113,7 +1085,6 @@ func _sync_dimmer() -> void:
 
 func _close_all_modals() -> void:
 	if _foodweb_overlay: _foodweb_overlay.visible = false
-	if _reflection_card: _reflection_card.visible = false
 	if _prediction_dialog: _prediction_dialog.visible = false
 	if _result_dialog: _result_dialog.visible = false
 	if _audio_popover: _audio_popover.visible = false
@@ -1526,7 +1497,6 @@ func _on_prediction_ready(res: Dictionary) -> void:
 		% [str(res["event_name"]), sp_name, guess_txt, actual_txt, int(round(float(res["start_value"]))), int(round(float(res["end_value"]))), expl]
 	)
 	_res_action_btn.text = "Weiter beobachten"
-	_res_reflection_btn.visible = true
 	_result_dialog.visible = true
 	_sync_dimmer()
 
@@ -1540,7 +1510,6 @@ func _on_ecosystem_alert(title: String, body: String) -> void:
 	_res_title_lbl.add_theme_color_override("font_color", UITheme.COL_DANGER)
 	_res_body_lbl.text = body
 	_res_action_btn.text = "Verstanden & weiter"
-	_res_reflection_btn.visible = false
 	_result_dialog.visible = true
 	_sync_dimmer()
 
@@ -1584,17 +1553,6 @@ func _toggle_foodweb() -> void:
 	_foodweb_overlay.visible = not _foodweb_overlay.visible
 	if _foodweb_overlay.visible:
 		_foodweb_overlay.refresh_language(is_forscher)
-	_sync_dimmer()
-
-
-func open_reflection_card(banner_msg: String) -> void:
-	if sim == null or sim.habitat.is_empty():
-		return
-	sim.is_running = false
-	_sync_play_button()
-	_foodweb_overlay.visible = false
-	_reflection_card.populate(sim, is_forscher, banner_msg)
-	_reflection_card.visible = true
 	_sync_dimmer()
 
 
@@ -1659,8 +1617,6 @@ func _on_viewport_resized() -> void:
 	_sync_sidebar_visibility()
 	if _start_col:
 		_start_col.custom_minimum_size.x = clampf(vp.x - 72.0, 620.0, 920.0)
-	if _reflection_card:
-		_reflection_card.custom_minimum_size = Vector2(minf(680.0, vp.x - 40.0), minf(560.0, vp.y - 40.0))
 	if _foodweb_overlay:
 		_foodweb_overlay.custom_minimum_size = Vector2(minf(780.0, vp.x - 40.0), minf(470.0, vp.y - 40.0))
 
