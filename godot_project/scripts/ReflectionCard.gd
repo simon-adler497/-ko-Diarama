@@ -42,7 +42,7 @@ func _ready() -> void:
 	top.add_child(_title_lbl)
 
 	_close_btn = Button.new()
-	_close_btn.text = "✕ Schließen"
+	_close_btn.text = "Schließen"
 	_close_btn.pressed.connect(func():
 		AudioMgr.play_sfx("click")
 		visible = false
@@ -122,7 +122,7 @@ func _ready() -> void:
 	foot.add_child(_status_lbl)
 
 	_save_btn = Button.new()
-	_save_btn.text = "📷 Als Bild speichern (PNG)"
+	_save_btn.text = "Als Bild speichern (PNG)"
 	UITheme.style_accent_button(_save_btn, UITheme.COL_ACCENT)
 	_save_btn.pressed.connect(_on_save_png_pressed)
 	foot.add_child(_save_btn)
@@ -154,7 +154,7 @@ func populate(sim: SimulationManager, is_forscher: bool, banner_msg: String = ""
 		var val := float(sim.populations.get(sid, 0.0))
 		var unit := " %" if sp.get("tier", "") == "producer" else ""
 		var chip := Label.new()
-		chip.text = "● %s: %d%s" % [str(sp["name"]), int(round(val)), unit]
+		chip.text = "%s: %d%s" % [str(sp["name"]), int(round(val)), unit]
 		chip.add_theme_font_size_override("font_size", 13)
 		chip.add_theme_color_override("font_color", Color.html(str(sp.get("color", "#333333"))).darkened(0.18))
 		_counts_grid.add_child(chip)

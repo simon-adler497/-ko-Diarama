@@ -221,14 +221,47 @@ func _sync_agents_to_sim() -> void:
 					(ag as Agent3D).update_plant_visual(pop, sim.env_value, is_drought)
 
 
+func sample_ground_height(x: float, z: float) -> float:
+	# Berechnet die exakte Oberflächenhöhe der Hügel/Flächen im jeweiligen Diorama
+	# (Blender (X, Y, Z) -> Godot (X, Z, -Y)), damit Tiere sauber über Hügel laufen!
+	if sim == null or sim.habitat.is_empty():
+		return 0.0
+	var hid := str(sim.habitat.get("id", ""))
+	var h := 0.0
+	match hid:
+		"wiese":
+			# Hügel in build_diorama_bases.py: Blender (-3.5, 3.2, -0.10), r=2.2, scale=(1.35, 1.05, 0.24)
+			h = maxf(h, _ellipsoid_height(x, z, -3.5, -3.2, 2.2 * 1.35, 2.2 * 1.05, -0.10, 2.2 * 0.24))
+		"wald":
+			# Mooshügel 1: Blender (3.6, 3.4, -0.08), r=2.5, scale=(1.2, 1.1, 0.22)
+			h = maxf(h, _ellipsoid_height(x, z, 3.6, -3.4, 2.5 * 1.2, 2.5 * 1.1, -0.08, 2.5 * 0.22))
+			# Mooshügel 2: Blender (-3.8, -3.2, -0.08), r=1.9, scale=(1.1, 1.2, 0.18)
+			h = maxf(h, _ellipsoid_height(x, z, -3.8, 3.2, 1.9 * 1.1, 1.9 * 1.2, -0.08, 1.9 * 0.18))
+		"stadt":
+			# Parkfläche: Blender center (-0.4, 2.4), size (6.2, 4.6), top at Z = 0.05
+			if absf(x - (-0.4)) <= 3.1 and absf(z - (-2.4)) <= 2.3:
+				h = 0.05
+	return h
+
+
+func _ellipsoid_height(x: float, z: float, cx: float, cz: float, rx: float, rz: float, cy: float, ry: float) -> float:
+	var dx := (x - cx) / maxf(rx, 0.01)
+	var dz := (z - cz) / maxf(rz, 0.01)
+	var d2 := dx * dx + dz * dz
+	if d2 >= 1.0:
+		return 0.0
+	return maxf(0.0, cy + ry * sqrt(1.0 - d2))
+
+
 func _spawn_agent(sp: Dictionary, is_aquatic: bool) -> Agent3D:
 	var ag := Agent3D.new()
 	var model_path := str(sp.get("model", ""))
 	var scene := _load_model(model_path)
 	var mov := str(sp.get("movement", "walk"))
 
-	var b_min := Vector2(-4.4, -4.4)
-	var b_max := Vector2(4.4, 4.4)
+	# Rand-Bäume/Häuser bei Land-Dioramen sauber aussparen
+	var b_min := Vector2(-3.3, -3.3)
+	var b_max := Vector2(3.3, 3.3)
 	var spawn_pos := Vector3(randf_range(b_min.x, b_max.x), 0.0, randf_range(b_min.y, b_max.y))
 
 	if is_aquatic:
@@ -244,7 +277,8 @@ func _spawn_agent(sp: Dictionary, is_aquatic: bool) -> Agent3D:
 			else:
 				spawn_pos = Vector3(randf_range(-2.7, 4.5), float(sp.get("y_offset", -1.55)), randf_range(-2.6, 4.5))
 
-	ag.setup(sp, scene, spawn_pos, b_min, b_max)
+	var ground_cb := Callable() if is_aquatic else Callable(self, "sample_ground_height")
+	ag.setup(sp, scene, spawn_pos, b_min, b_max, ground_cb)
 	_agents_holder.add_child(ag)
 	return ag
 

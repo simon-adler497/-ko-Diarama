@@ -35,7 +35,7 @@ func _ready() -> void:
 	header.add_child(_title_lbl)
 
 	var close_btn := Button.new()
-	close_btn.text = "✕ Schließen"
+	close_btn.text = "Schließen"
 	close_btn.pressed.connect(func():
 		AudioMgr.play_sfx("click")
 		visible = false
@@ -228,14 +228,14 @@ class _FoodWebCanvas extends Control:
 			draw_rect(Rect2(r.position.x, r.position.y, 7.0, r.size.y), col, true)
 			draw_rect(r, border_col, false, border_w)
 
-			# Name + Bestand + Trend-Pfeil
-			var arrow_txt := "→"
+			# Name + Bestand + farbiger Trend-Indikator (ohne Emoji-Risiko)
+			var arrow_txt := "="
 			var arrow_col := Color(0.42, 0.47, 0.44)
 			if trend > 0.12:
-				arrow_txt = "↑"
+				arrow_txt = "+"
 				arrow_col = Color(0.16, 0.58, 0.28)
 			elif trend < -0.12:
-				arrow_txt = "↓"
+				arrow_txt = "-"
 				arrow_col = Color(0.80, 0.24, 0.20)
 
 			var val_str := ("%d %%" % int(round(pop))) if is_prod else ("%d" % int(round(pop)))

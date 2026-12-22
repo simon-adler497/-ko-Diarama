@@ -61,6 +61,11 @@ static func build_theme() -> Theme:
 	t.set_stylebox("fill", "ProgressBar", make_box(COL_ACCENT, COL_ACCENT, 6, 0, 0, 0))
 	t.set_color("font_color", "ProgressBar", Color.WHITE)
 
+	# Tooltips (z. B. Info-Hover bei Forscher-Parametern)
+	t.set_stylebox("panel", "TooltipPanel", make_box(Color(0.99, 0.995, 0.98, 0.98), COL_INFO, 8, 2, 10, 8))
+	t.set_color("font_color", "TooltipLabel", COL_TEXT)
+	t.set_font_size("font_size", "TooltipLabel", 13)
+
 	return t
 
 

@@ -18,7 +18,7 @@ signal micro_feedback(species_id: String, kind: String) # "eat", "breed", "hunt"
 
 const SIM_DT := 0.05                 # 20 Substeps pro Simulationstag
 const BASE_DAYS_PER_SEC := 1.25      # 1x = 1.25 Tage/Sekunde (2x = 2.5 Tage/s -> 60 Tage = 24s)
-const MAX_HISTORY_POINTS := 180
+const MAX_HISTORY_POINTS := 2000
 const PREDICTION_HORIZON_DAYS := 16.0
 
 var habitat: Dictionary = {}
@@ -73,15 +73,15 @@ var _challenge_rat_peak: float = 0.0
 var _challenge_used_events: Dictionary = {}
 
 
-func load_habitat(habitat_data: Dictionary, challenge_data: Dictionary = {}) -> void:
+func load_habitat(habitat_data: Dictionary, _unused_challenge: Dictionary = {}) -> void:
 	habitat = habitat_data.duplicate(true)
 	species_list = habitat.get("species", [])
 	species_map.clear()
 	for sp in species_list:
 		species_map[sp["id"]] = sp
 
-	is_challenge_mode = not challenge_data.is_empty()
-	active_challenge = challenge_data.duplicate(true) if is_challenge_mode else {}
+	is_challenge_mode = false
+	active_challenge = {}
 
 	reset_simulation()
 

@@ -35,6 +35,7 @@ var _base_scale: float = 1.0
 var _base_y: float = 0.0
 var _bounds_min: Vector2 = Vector2(-4.4, -4.4)
 var _bounds_max: Vector2 = Vector2(4.4, 4.4)
+var _ground_height_fn: Callable = Callable()
 
 var _target_pos: Vector3 = Vector3.ZERO
 var _phase: float = 0.0
@@ -47,7 +48,7 @@ var _mesh_instances: Array[MeshInstance3D] = []
 var _orig_colors: Dictionary = {} # MeshInstance3D -> Array[Color]
 
 
-func setup(sp: Dictionary, packed_scene: PackedScene, spawn_pos: Vector3, bounds_min: Vector2, bounds_max: Vector2) -> void:
+func setup(sp: Dictionary, packed_scene: PackedScene, spawn_pos: Vector3, bounds_min: Vector2, bounds_max: Vector2, ground_height_fn: Callable = Callable()) -> void:
 	species_data = sp
 	species_id = str(sp.get("id", ""))
 	movement_mode = str(sp.get("movement", "walk"))
@@ -55,12 +56,14 @@ func setup(sp: Dictionary, packed_scene: PackedScene, spawn_pos: Vector3, bounds
 	_base_y = float(sp.get("y_offset", 0.0))
 	_bounds_min = bounds_min
 	_bounds_max = bounds_max
+	_ground_height_fn = ground_height_fn
 	_phase = randf() * TAU
 	_circle_angle = randf() * TAU
 	_circle_radius = randf_range(2.2, 4.3)
 	_state_timer = randf_range(1.5, 4.5)
 
-	position = Vector3(spawn_pos.x, _base_y, spawn_pos.z)
+	var ground_y := _sample_ground_y(spawn_pos.x, spawn_pos.z)
+	position = Vector3(spawn_pos.x, ground_y, spawn_pos.z)
 	_target_pos = position
 
 	match movement_mode:
@@ -263,8 +266,20 @@ func update_plant_visual(biomass_pct: float, env_pct: float, is_drought: bool) -
 		live_status_forscher = "Photosynthese aktiv"
 
 
+func _sample_ground_y(x: float, z: float) -> float:
+	if movement_mode == "circle_air" or movement_mode.begins_with("swim") or movement_mode == "shore_patrol":
+		return _base_y
+	if _ground_height_fn.is_valid():
+		return _base_y + float(_ground_height_fn.call(x, z))
+	return _base_y
+
+
 func tick_agent(delta: float, sim_speed: float, species_energy_val: float, env_val: float, min_env_safe: float) -> void:
 	live_energy = species_energy_val
+	# Im Pausenmodus bleiben alle Lebewesen wirklich stehen!
+	if sim_speed <= 0.001:
+		return
+
 	var dt := delta * clampf(sim_speed, 0.4, 2.6)
 	_phase += dt * 4.2
 
@@ -349,7 +364,7 @@ func _tick_ground(dt: float) -> void:
 
 	var dir := to_target / dist
 	position += dir * _move_speed * dt
-	position.y = _base_y
+	position.y = _sample_ground_y(position.x, position.z)
 
 	var desired_yaw := atan2(-dir.x, -dir.z)
 	rotation.y = lerp_angle(rotation.y, desired_yaw, clampf(dt * 6.0, 0.0, 1.0))
@@ -407,7 +422,7 @@ func _tick_shore_patrol(dt: float) -> void:
 		return
 	var dir := to_target / dist
 	position += dir * _move_speed * dt
-	position.y = _base_y
+	position.y = _sample_ground_y(position.x, position.z)
 	var desired_yaw := atan2(-dir.x, -dir.z)
 	rotation.y = lerp_angle(rotation.y, desired_yaw, clampf(dt * 4.5, 0.0, 1.0))
 
