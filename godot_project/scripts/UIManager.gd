@@ -577,8 +577,8 @@ func _build_hud() -> void:
 	right_box.add_child(g_hdr)
 
 	_graph = GraphRenderer.new()
-	_graph.custom_minimum_size = Vector2(270, 215)
-	_graph.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	_graph.custom_minimum_size = Vector2(270, 290)
+	_graph.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_graph.scroll_state_changed.connect(_on_graph_scroll_state_changed)
 	right_box.add_child(_graph)
 
