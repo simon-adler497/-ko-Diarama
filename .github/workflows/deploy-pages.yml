@@ -28,13 +28,14 @@ jobs:
         uses: chickensoft-games/setup-godot@v2
         with:
           version: 4.8.0
+          use-dotnet: false
           include-templates: true
 
       - name: Run Godot Headless Import & Web Export
         run: |
-          mkdir -p build/web
+          mkdir -p "$GITHUB_WORKSPACE/build/web"
           godot --headless --path godot_project --import
-          godot --headless --path godot_project --export-release "Web" ../build/web/index.html
+          godot --headless --path godot_project --export-release "Web" "$GITHUB_WORKSPACE/build/web/index.html"
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
