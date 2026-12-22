@@ -622,11 +622,16 @@ func _build_hud() -> void:
 	_legend_box.add_theme_constant_override("v_separation", 2)
 	right_box.add_child(_legend_box)
 
+	var edge_norm := UITheme.make_box(Color(0.93, 0.95, 0.93, 1.0), UITheme.COL_BORDER, 7, 1, 6, 3)
+	var edge_hov := UITheme.make_box(Color(0.86, 0.92, 0.88, 1.0), UITheme.COL_ACCENT, 7, 2, 6, 3)
+
 	# Ein-/Ausblend-Buttons für linke & rechte Spalte (super praktisch auf iPad & Beamer!)
 	_left_toggle_btn = Button.new()
 	_left_toggle_btn.text = "<"
 	_left_toggle_btn.tooltip_text = "Linke Leiste ausblenden / einblenden"
 	_left_toggle_btn.add_theme_font_size_override("font_size", 12)
+	_left_toggle_btn.add_theme_stylebox_override("normal", edge_norm)
+	_left_toggle_btn.add_theme_stylebox_override("hover", edge_hov)
 	_left_toggle_btn.anchor_left = 0.0
 	_left_toggle_btn.anchor_right = 0.0
 	_left_toggle_btn.anchor_top = 0.0
@@ -644,6 +649,8 @@ func _build_hud() -> void:
 	_right_toggle_btn.text = ">"
 	_right_toggle_btn.tooltip_text = "Rechte Leiste ausblenden / einblenden"
 	_right_toggle_btn.add_theme_font_size_override("font_size", 12)
+	_right_toggle_btn.add_theme_stylebox_override("normal", edge_norm)
+	_right_toggle_btn.add_theme_stylebox_override("hover", edge_hov)
 	_right_toggle_btn.anchor_left = 1.0
 	_right_toggle_btn.anchor_right = 1.0
 	_right_toggle_btn.anchor_top = 0.0
@@ -1625,8 +1632,8 @@ func _sync_sidebar_visibility() -> void:
 	if _left_toggle_btn:
 		if _left_visible:
 			_left_toggle_btn.text = "<"
-			_left_toggle_btn.offset_left = lw + 4
-			_left_toggle_btn.offset_right = lw + 28
+			_left_toggle_btn.offset_left = lw + 6
+			_left_toggle_btn.offset_right = lw + 34
 		else:
 			_left_toggle_btn.text = "> Steuerung"
 			_left_toggle_btn.offset_left = 8
@@ -1635,8 +1642,8 @@ func _sync_sidebar_visibility() -> void:
 	if _right_toggle_btn:
 		if _right_visible:
 			_right_toggle_btn.text = ">"
-			_right_toggle_btn.offset_left = -(rw + 28)
-			_right_toggle_btn.offset_right = -(rw + 4)
+			_right_toggle_btn.offset_left = -(rw + 34)
+			_right_toggle_btn.offset_right = -(rw + 6)
 		else:
 			_right_toggle_btn.text = "Verlauf <"
 			_right_toggle_btn.offset_left = -92
