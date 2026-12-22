@@ -550,16 +550,16 @@ func _build_hud() -> void:
 	left_box.add_child(_forscher_section)
 	_build_forscher_sliders()
 
-	# 4. RECHTE LEISTE (Live-Diagramm + Scrollbar + kompakte Legende mit Hover-Highlight)
+	# 4. RECHTE LEISTE (kompakte Karte oben rechts – Diagramm bleibt ausgewogen, nicht nach unten gestreckt!)
 	_right_panel = PanelContainer.new()
 	_right_panel.anchor_left = 1.0
 	_right_panel.anchor_right = 1.0
 	_right_panel.anchor_top = 0.0
-	_right_panel.anchor_bottom = 1.0
+	_right_panel.anchor_bottom = 0.0
 	_right_panel.offset_left = -316
 	_right_panel.offset_right = -8
 	_right_panel.offset_top = 54
-	_right_panel.offset_bottom = -8
+	_right_panel.offset_bottom = 490
 	_right_panel.add_theme_stylebox_override("panel", UITheme.make_box(UITheme.COL_BG_PANEL, UITheme.COL_BORDER, 10, 1, 8, 6))
 	_hud.add_child(_right_panel)
 
@@ -573,8 +573,8 @@ func _build_hud() -> void:
 	right_box.add_child(g_hdr)
 
 	_graph = GraphRenderer.new()
-	_graph.custom_minimum_size = Vector2(270, 210)
-	_graph.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_graph.custom_minimum_size = Vector2(270, 215)
+	_graph.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	_graph.scroll_state_changed.connect(_on_graph_scroll_state_changed)
 	right_box.add_child(_graph)
 
@@ -1234,11 +1234,17 @@ func _rebuild_habitat_controls() -> void:
 		chk.button_pressed = true
 		chk.text = str(sp["name"])
 		chk.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		chk.add_theme_font_size_override("font_size", 11)
-		chk.add_theme_color_override("font_color", col.darkened(0.22))
+		chk.add_theme_font_size_override("font_size", 12)
+		var dark_col := col.darkened(0.32)
+		chk.add_theme_color_override("font_color", dark_col)
+		chk.add_theme_color_override("font_pressed_color", dark_col)
+		chk.add_theme_color_override("font_hover_color", dark_col.darkened(0.15))
+		chk.add_theme_color_override("font_hover_pressed_color", dark_col.darkened(0.15))
+		chk.add_theme_color_override("font_focus_color", dark_col)
 		chk.add_theme_stylebox_override("normal", chk_empty)
 		chk.add_theme_stylebox_override("hover", chk_empty)
 		chk.add_theme_stylebox_override("pressed", chk_empty)
+		chk.add_theme_stylebox_override("hover_pressed", chk_empty)
 		chk.add_theme_stylebox_override("focus", chk_empty)
 		chk.tooltip_text = "%s – im Diagramm hervorheben oder ein-/ausblenden" % str(sp["name"])
 		chk.toggled.connect(func(on: bool):

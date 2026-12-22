@@ -285,18 +285,22 @@ class _FoodWebCanvas extends Control:
 			draw_rect(Rect2(6.0, band_top, w - 12.0, 96.0), Color(0.91, 0.95, 0.92, 0.55), true)
 			draw_string(font, Vector2(14.0, band_top + 15.0), str(tier_labels[tkey]), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.32, 0.42, 0.37))
 
-		# Positionen der 6 Knoten berechnen (symmetrisch mit viel Platz zwischen den 2 Karten pro Reihe)
+		# Positionen der 6 Knoten berechnen (garantierter Abstand ohne Überlappung!)
 		var centers: Dictionary = {}
-		var card_w := clampf((w - 70.0) * 0.40, 145.0, 195.0)
+		var gap_x := 28.0
 		var card_h := 54.0
 		for tkey in ["secondary", "primary", "producer"]:
 			var arr: Array = tiers[tkey]
 			var count := arr.size()
+			if count <= 0:
+				continue
+			var card_w := clampf((w - 36.0 - gap_x * float(count - 1)) / float(count), 118.0, 185.0)
+			var total_w := card_w * float(count) + gap_x * float(count - 1)
+			var start_x := (w - total_w) * 0.5
 			for i in range(count):
 				var sp: Dictionary = arr[i]
 				var sid := str(sp["id"])
-				var x_frac := (float(i) + 1.0) / float(count + 1)
-				var cx := lerpf(24.0, w - 24.0, x_frac)
+				var cx := start_x + card_w * 0.5 + float(i) * (card_w + gap_x)
 				var cy := float(row_y[tkey]) + 8.0
 				centers[sid] = Vector2(cx, cy)
 				_node_rects[sid] = Rect2(cx - card_w * 0.5, cy - card_h * 0.5, card_w, card_h)
@@ -318,32 +322,30 @@ class _FoodWebCanvas extends Control:
 			var from_id := str(sp["id"])
 			for sup in sp.get("supports", []):
 				var to_id := str(sup.get("target", ""))
-				if centers.has(from_id) and centers.has(to_id):
+				if _node_rects.has(from_id) and _node_rects.has(to_id):
 					var is_rel := selected_id.is_empty() or from_id == selected_id or to_id == selected_id
-					var p1: Vector2 = centers[from_id]
-					var p2: Vector2 = centers[to_id]
-					var dir := (p2 - p1).normalized()
+					var r1: Rect2 = _node_rects[from_id]
+					var r2: Rect2 = _node_rects[to_id]
+					var p_start := _rect_edge_point(r1, r2.get_center(), 3.0)
+					var p_end := _rect_edge_point(r2, r1.get_center(), 3.0)
 					var col := Color(0.24, 0.66, 0.36, 0.85 if is_rel else 0.16)
-					_draw_arrow(p1 + dir * (card_w * 0.52), p2 - dir * (card_w * 0.52), col, 2.4 if is_rel else 1.4)
+					_draw_arrow(p_start, p_end, col, 2.4 if is_rel else 1.4)
 
-		# 2) Nahrungs-Pfeile (von Beute/Pflanze -> Konsument)
+		# 2) Nahrungs-Pfeile (exakt von Kartenrand zu Kartenrand!)
 		for consumer in sim.species_list:
 			var cid := str(consumer["id"])
-			if not centers.has(cid):
+			if not _node_rects.has(cid):
 				continue
 			for edge in consumer.get("eats", []):
 				var fid := str(edge["target"])
-				if not centers.has(fid):
+				if not _node_rects.has(fid):
 					continue
-				var p_from: Vector2 = centers[fid]
-				var p_to: Vector2 = centers[cid]
-				var v := p_to - p_from
-				var dist := v.length()
-				if dist < 10.0:
+				var r_from: Rect2 = _node_rects[fid]
+				var r_to: Rect2 = _node_rects[cid]
+				var start_pt := _rect_edge_point(r_from, r_to.get_center(), 3.0)
+				var end_pt := _rect_edge_point(r_to, r_from.get_center(), 4.0)
+				if start_pt.distance_to(end_pt) < 8.0:
 					continue
-				var dir := v / dist
-				var start_pt := p_from + dir * 32.0
-				var end_pt := p_to - dir * 33.0
 
 				var col := Color(0.36, 0.46, 0.41, 0.72)
 				var thick := 2.2
@@ -406,6 +408,17 @@ class _FoodWebCanvas extends Control:
 			draw_string(font, Vector2(r.position.x + 13.0, r.position.y + 22.0), str(sp["name"]), HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 18.0, 14, txt_col)
 			draw_string(font, Vector2(r.position.x + 13.0, r.position.y + 42.0), "Bestand: %s" % val_str, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, mut_col)
 			draw_string(font, Vector2(r.position.x + r.size.x - 22.0, r.position.y + 42.0), arrow_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, arrow_col)
+
+	func _rect_edge_point(rect: Rect2, toward: Vector2, margin: float = 2.0) -> Vector2:
+		var c := rect.get_center()
+		var d := toward - c
+		if d.length_squared() < 0.0001:
+			return c
+		var hw := rect.size.x * 0.5 + margin
+		var hh := rect.size.y * 0.5 + margin
+		var tx := hw / absf(d.x) if absf(d.x) > 0.0001 else 1e9
+		var ty := hh / absf(d.y) if absf(d.y) > 0.0001 else 1e9
+		return c + d * minf(tx, ty)
 
 	func _draw_arrow(p1: Vector2, p2: Vector2, col: Color, width: float) -> void:
 		draw_line(p1, p2, col, width, true)
