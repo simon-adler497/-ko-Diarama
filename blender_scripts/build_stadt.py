@@ -5,7 +5,7 @@ Erzeugt alle 6 Low-Poly-3D-Assets für den Lebensraum STADT:
 3. stadttaube.glb           - Stadttaube (Child-Nodes: head, tail, wing_left, wing_right)
 4. wanderratte.glb          - Wanderratte (Child-Nodes: head, tail)
 5. wanderfalke.glb          - Wanderfalke (Child-Nodes: head, tail, wing_left, wing_right)
-6. hauskatze.glb            - Hauskatze (Child-Nodes: head, tail)
+6. steinmarder.glb          - Steinmarder (Child-Nodes: head, tail)
 """
 
 import math
@@ -170,42 +170,44 @@ def build_wanderfalke() -> None:
     export_glb("wanderfalke.glb", [body], ground=True)
 
 
-def build_hauskatze() -> None:
+def build_steinmarder() -> None:
     clear_scene()
-    m_ginger = make_material("KatzeOrange", "#D98A42", roughness=0.86)
-    m_white = make_material("KatzeWeiss", "#F7F4EE", roughness=0.88)
-    m_stripe = make_material("KatzeStreifen", "#A85E24", roughness=0.86)
-    m_collar = make_material("KatzeHalsband", "#D64545", roughness=0.74)
-    m_eye = make_material("KatzeAuge", "#4A9E48", roughness=0.30)
-    mats = [m_ginger, m_white, m_stripe, m_collar, m_eye]
+    m_brown = make_material("MarderBraun", "#634632", roughness=0.86)
+    m_dark = make_material("MarderDunkel", "#3A281D", roughness=0.86)
+    m_bib = make_material("MarderKehlfleck", "#F5F0E4", roughness=0.88)
+    m_nose = make_material("MarderNase", "#C88A8A", roughness=0.80)
+    m_eye = make_material("MarderAuge", "#1B1715", roughness=0.30)
+    mats = [m_brown, m_dark, m_bib, m_nose, m_eye]
 
     bm_body = bmesh.new()
-    bm_add_box(bm_body, (0.24, 0.52, 0.22), (0.0, 0.0, 0.28), mat_idx=0, bevel=0.05)
-    bm_add_box(bm_body, (0.25, 0.09, 0.08), (0.0, -0.05, 0.36), mat_idx=2)
-    bm_add_icosphere(bm_body, 0.11, 1, (0.85, 0.9, 0.8), (0.0, 0.22, 0.25), mat_idx=1)
-    # Rotes Halsband (markiert Hauskatze klar!)
-    bm_add_cone(bm_body, 0.095, 0.090, 0.05, 7, (0.0, 0.24, 0.34), (-22, 0, 0), mat_idx=3)
+    # Schlanker, gestreckter Marder-Körper
+    bm_add_box(bm_body, (0.21, 0.62, 0.19), (0.0, 0.0, 0.22), mat_idx=0, bevel=0.05)
+    # Charakteristischer weißer Kehlfleck (bis zu den Vorderbeinen gegabelt!)
+    bm_add_icosphere(bm_body, 0.11, 1, (0.85, 0.95, 0.78), (0.0, 0.24, 0.19), mat_idx=2)
+    # Kurze dunkle Beine
     for sx in (-1.0, 1.0):
-        for ly in (-0.18, 0.18):
-            bm_add_box(bm_body, (0.065, 0.075, 0.16), (sx * 0.085, ly, 0.12), mat_idx=0)
-            bm_add_box(bm_body, (0.07, 0.08, 0.05), (sx * 0.085, ly, 0.025), mat_idx=1)
-    body = create_multi_mat_mesh("Hauskatze", bm_body, mats)
+        for ly in (-0.21, 0.21):
+            bm_add_box(bm_body, (0.062, 0.072, 0.15), (sx * 0.075, ly, 0.075), mat_idx=1)
+    body = create_multi_mat_mesh("Steinmarder", bm_body, mats)
 
+    # Schmaler Kopf mit runden Ohren & spitzer Schnauze
     bm_head = bmesh.new()
-    bm_add_icosphere(bm_head, 0.135, 1, (1.05, 0.95, 0.92), (0.0, 0.05, 0.04), mat_idx=0)
-    bm_add_icosphere(bm_head, 0.065, 1, (1.1, 0.6, 0.6), (0.0, 0.15, 0.0), mat_idx=1)
+    bm_add_icosphere(bm_head, 0.115, 1, (0.95, 1.05, 0.85), (0.0, 0.05, 0.03), mat_idx=0)
+    bm_add_cone(bm_head, 0.068, 0.025, 0.16, 5, (0.0, 0.17, 0.01), (-88, 0, 0), mat_idx=0)
+    bm_add_icosphere(bm_head, 0.022, 1, (1, 1, 1), (0.0, 0.25, 0.015), mat_idx=3)
     for sx in (-1.0, 1.0):
-        bm_add_cone(bm_head, 0.048, 0.010, 0.11, 4, (sx * 0.085, 0.02, 0.16), (0, sx * 12, 0), mat_idx=0)
-        bm_add_icosphere(bm_head, 0.022, 1, (1, 1, 1), (sx * 0.062, 0.14, 0.06), mat_idx=4)
-    create_multi_mat_mesh("head", bm_head, mats, location=(0.0, 0.26, 0.36), parent=body)
+        # Runde Marder-Ohren mit hellem Rand
+        bm_add_icosphere(bm_head, 0.042, 1, (0.85, 0.45, 0.92), (sx * 0.082, 0.01, 0.11), (0, 0, sx * 15), mat_idx=0)
+        bm_add_icosphere(bm_head, 0.020, 1, (1, 1, 1), (sx * 0.065, 0.12, 0.05), mat_idx=4)
+    create_multi_mat_mesh("head", bm_head, mats, location=(0.0, 0.30, 0.27), parent=body)
 
-    # Aufrechter geschwungener Katzenschwanz
+    # Langer, buschiger dunkelbrauner Schwanz
     bm_tail = bmesh.new()
-    bm_add_cone(bm_tail, 0.032, 0.026, 0.26, 5, (0.0, -0.07, 0.10), (-32, 0, 0), mat_idx=0)
-    bm_add_icosphere(bm_tail, 0.032, 1, (1, 1, 1), (0.0, -0.14, 0.22), mat_idx=1)
-    create_multi_mat_mesh("tail", bm_tail, mats, location=(0.0, -0.25, 0.31), parent=body)
+    bm_add_cone(bm_tail, 0.045, 0.075, 0.24, 6, (0.0, -0.12, 0.01), (82, 0, 0), mat_idx=1)
+    bm_add_cone(bm_tail, 0.075, 0.024, 0.22, 6, (0.0, -0.34, 0.02), (82, 0, 0), mat_idx=1)
+    create_multi_mat_mesh("tail", bm_tail, mats, location=(0.0, -0.30, 0.22), parent=body)
 
-    export_glb("hauskatze.glb", [body], ground=True)
+    export_glb("steinmarder.glb", [body], ground=True)
 
 
 def main() -> None:
@@ -214,7 +216,7 @@ def main() -> None:
     build_stadttaube()
     build_wanderratte()
     build_wanderfalke()
-    build_hauskatze()
+    build_steinmarder()
 
 
 if __name__ == "__main__":

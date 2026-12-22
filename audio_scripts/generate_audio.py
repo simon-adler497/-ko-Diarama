@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """
 Erzeugt dezente, klassenzimmertaugliche .wav-Sounddateien für
-'Öko-Diorama 3D: Lebensräume entdecken'.
+'Öko-Diorama 3D: Lebensräume entdecken':
+- UI- & Feedback-Sounds
+- Stummschaltbare Natur-/Ambiente-Loops je Lebensraum
+- Kurze, dezente Tier- & Pflanzengeräusche beim Anklicken im 3D-Raum
 Verwendet nur die Python-Standardbibliothek (math, random, struct, wave).
 """
 
@@ -28,7 +31,7 @@ def write_wav(filename: str, samples: list[float]) -> None:
         wf.setframerate(SAMPLE_RATE)
         wf.writeframes(frames)
     size_kb = os.path.getsize(path) / 1024.0
-    print(f"[audio] {filename:24s} ({len(samples)/SAMPLE_RATE:.2f}s, {size_kb:.1f} KB)")
+    print(f"[audio] {filename:26s} ({len(samples)/SAMPLE_RATE:.2f}s, {size_kb:.1f} KB)")
 
 
 def lowpass(samples: list[float], cutoff_hz: float) -> list[float]:
@@ -58,7 +61,6 @@ def highpass(samples: list[float], cutoff_hz: float) -> list[float]:
 
 
 def make_seamless_loop(samples: list[float], fade_sec: float = 0.6) -> list[float]:
-    """Crossfade tail into head for click-free seamless looping."""
     fade_n = int(fade_sec * SAMPLE_RATE)
     n = len(samples) - fade_n
     if n <= fade_n:
@@ -66,7 +68,6 @@ def make_seamless_loop(samples: list[float], fade_sec: float = 0.6) -> list[floa
     out = samples[:n]
     for i in range(fade_n):
         t = i / fade_n
-        # Equal-power crossfade
         w_head = math.sin(t * math.pi * 0.5)
         w_tail = math.cos(t * math.pi * 0.5)
         out[i] = out[i] * w_head + samples[n + i] * w_tail
@@ -81,6 +82,8 @@ def normalize(samples: list[float], peak: float = 0.5) -> list[float]:
     return [s * scale for s in samples]
 
 
+# --- UI- & Feedback-Sounds ---
+
 def gen_ui_click() -> list[float]:
     dur = 0.075
     n = int(dur * SAMPLE_RATE)
@@ -88,7 +91,6 @@ def gen_ui_click() -> list[float]:
     for i in range(n):
         t = i / SAMPLE_RATE
         env = math.exp(-t * 58.0) * min(1.0, t / 0.003)
-        # Soft warm marimba tap
         freq = 680.0 - 140.0 * (t / dur)
         s = (
             0.75 * math.sin(2.0 * math.pi * freq * t)
@@ -106,7 +108,6 @@ def gen_animal_pop() -> list[float]:
     for i in range(n):
         t = i / SAMPLE_RATE
         env = math.exp(-t * 26.0) * min(1.0, t / 0.005)
-        # Friendly upward pitch bubble pop
         freq = 360.0 + 340.0 * (1.0 - math.exp(-t * 28.0))
         phase += 2.0 * math.pi * freq / SAMPLE_RATE
         s = math.sin(phase) + 0.2 * math.sin(phase * 2.0)
@@ -115,7 +116,6 @@ def gen_animal_pop() -> list[float]:
 
 
 def gen_prediction_chime() -> list[float]:
-    # Gentle inquisitive 2-note chime: C5 -> G5
     dur = 0.58
     n = int(dur * SAMPLE_RATE)
     notes = [(0.0, 523.25, 0.34), (0.14, 783.99, 0.42)]
@@ -139,7 +139,6 @@ def gen_prediction_chime() -> list[float]:
 
 
 def gen_event_alert() -> list[float]:
-    # Warm soft double-tone swell: D5 -> A4
     dur = 0.46
     n = int(dur * SAMPLE_RATE)
     notes = [(0.0, 587.33, 0.25), (0.13, 440.0, 0.32)]
@@ -161,7 +160,6 @@ def gen_event_alert() -> list[float]:
 
 
 def gen_success_jingle() -> list[float]:
-    # Pleasant warm C-major arpeggio: C5, E5, G5, C6
     dur = 0.95
     n = int(dur * SAMPLE_RATE)
     notes = [
@@ -190,7 +188,6 @@ def gen_success_jingle() -> list[float]:
 
 
 def gen_soft_hint() -> list[float]:
-    # Warm neutral encouragement chime: E5 -> D5
     dur = 0.45
     n = int(dur * SAMPLE_RATE)
     notes = [(0.0, 659.25, 0.24), (0.14, 587.33, 0.30)]
@@ -208,28 +205,28 @@ def gen_soft_hint() -> list[float]:
     return out
 
 
+# --- Natur- & Ambiente-Loops ---
+
 def gen_ambient_wiese() -> list[float]:
     rng = random.Random(101)
     dur = 6.6
     n = int(dur * SAMPLE_RATE)
     noise = [rng.uniform(-1.0, 1.0) for _ in range(n)]
-    breeze = highpass(lowpass(noise, 480.0), 110.0)
-    # Slow gentle wind swell
+    breeze = highpass(lowpass(noise, 520.0), 110.0)
     out = []
     for i in range(n):
         t = i / SAMPLE_RATE
         swell = 0.65 + 0.35 * math.sin(2.0 * math.pi * t / 6.0)
-        # Very soft distant cricket pulses
         cricket_gate = max(0.0, math.sin(2.0 * math.pi * 2.5 * t)) ** 4
         cricket_mod = 0.5 + 0.5 * math.sin(2.0 * math.pi * 38.0 * t)
         cricket = (
-            math.sin(2.0 * math.pi * 3650.0 * t)
+            math.sin(2.0 * math.pi * 3550.0 * t)
             * cricket_gate
             * cricket_mod
-            * 0.012
+            * 0.025
         )
-        out.append(breeze[i] * swell * 0.28 + cricket)
-    return normalize(make_seamless_loop(out, 0.6), peak=0.18)
+        out.append(breeze[i] * swell * 0.32 + cricket)
+    return normalize(make_seamless_loop(out, 0.6), peak=0.34)
 
 
 def gen_ambient_wald() -> list[float]:
@@ -237,14 +234,13 @@ def gen_ambient_wald() -> list[float]:
     dur = 6.6
     n = int(dur * SAMPLE_RATE)
     noise = [rng.uniform(-1.0, 1.0) for _ in range(n)]
-    leaves = highpass(lowpass(noise, 780.0), 180.0)
+    leaves = highpass(lowpass(noise, 820.0), 180.0)
     out = [0.0] * n
     for i in range(n):
         t = i / SAMPLE_RATE
         swell = 0.55 + 0.45 * math.sin(2.0 * math.pi * t / 3.0 + 0.7)
-        out[i] = leaves[i] * swell * 0.25
-    # Add 3 gentle distant bird chirps
-    chirps = [(1.1, 2150.0, 2650.0, 0.16), (2.9, 2400.0, 1950.0, 0.19), (4.6, 2250.0, 2750.0, 0.15)]
+        out[i] = leaves[i] * swell * 0.28
+    chirps = [(1.0, 2100.0, 2650.0, 0.16), (2.7, 2400.0, 1920.0, 0.19), (4.5, 2250.0, 2780.0, 0.16)]
     for start, f0, f1, cdur in chirps:
         i0 = int(start * SAMPLE_RATE)
         cn = int(cdur * SAMPLE_RATE)
@@ -257,8 +253,8 @@ def gen_ambient_wald() -> list[float]:
             env = math.sin(math.pi * u) ** 1.5
             freq = f0 + (f1 - f0) * u
             phase += 2.0 * math.pi * freq / SAMPLE_RATE
-            out[idx] += math.sin(phase) * env * 0.035
-    return normalize(make_seamless_loop(out, 0.6), peak=0.18)
+            out[idx] += math.sin(phase) * env * 0.06
+    return normalize(make_seamless_loop(out, 0.6), peak=0.34)
 
 
 def gen_ambient_stadt() -> list[float]:
@@ -266,15 +262,15 @@ def gen_ambient_stadt() -> list[float]:
     dur = 6.6
     n = int(dur * SAMPLE_RATE)
     noise = [rng.uniform(-1.0, 1.0) for _ in range(n)]
-    hum = highpass(lowpass(noise, 240.0), 55.0)
-    park_air = highpass(lowpass(noise, 620.0), 220.0)
+    hum = highpass(lowpass(noise, 260.0), 55.0)
+    park_air = highpass(lowpass(noise, 640.0), 220.0)
     out = []
     for i in range(n):
         t = i / SAMPLE_RATE
         swell = 0.78 + 0.22 * math.sin(2.0 * math.pi * t / 6.0)
-        warm = 0.015 * math.sin(2.0 * math.pi * 110.0 * t)
-        out.append(hum[i] * 0.35 * swell + park_air[i] * 0.10 + warm)
-    return normalize(make_seamless_loop(out, 0.6), peak=0.15)
+        warm = 0.02 * math.sin(2.0 * math.pi * 110.0 * t)
+        out.append(hum[i] * 0.38 * swell + park_air[i] * 0.12 + warm)
+    return normalize(make_seamless_loop(out, 0.6), peak=0.30)
 
 
 def gen_ambient_gewaesser() -> list[float]:
@@ -282,30 +278,267 @@ def gen_ambient_gewaesser() -> list[float]:
     dur = 6.6
     n = int(dur * SAMPLE_RATE)
     noise = [rng.uniform(-1.0, 1.0) for _ in range(n)]
-    water = highpass(lowpass(noise, 950.0), 260.0)
+    water = highpass(lowpass(noise, 980.0), 260.0)
     out = [0.0] * n
     for i in range(n):
         t = i / SAMPLE_RATE
         lap = 0.55 + 0.45 * math.sin(2.0 * math.pi * t / 2.0) * math.cos(
             2.0 * math.pi * t / 3.0
         )
-        out[i] = water[i] * lap * 0.24
-    # Gentle soft water droplets / bubbles
+        out[i] = water[i] * lap * 0.28
     drops = [0.7, 1.8, 2.6, 3.9, 5.1]
     for start in drops:
         i0 = int(start * SAMPLE_RATE)
-        dn = int(0.08 * SAMPLE_RATE)
+        dn = int(0.09 * SAMPLE_RATE)
         phase = 0.0
         for j in range(dn):
             idx = i0 + j
             if idx >= n:
                 break
             t = j / SAMPLE_RATE
-            env = math.exp(-t * 42.0) * min(1.0, t / 0.004)
-            freq = 620.0 + 480.0 * (t / 0.08)
+            env = math.exp(-t * 38.0) * min(1.0, t / 0.004)
+            freq = 600.0 + 500.0 * (t / 0.09)
             phase += 2.0 * math.pi * freq / SAMPLE_RATE
-            out[idx] += math.sin(phase) * env * 0.055
-    return normalize(make_seamless_loop(out, 0.6), peak=0.18)
+            out[idx] += math.sin(phase) * env * 0.08
+    return normalize(make_seamless_loop(out, 0.6), peak=0.34)
+
+
+# --- Kurze Tier- & Pflanzengeräusche beim Anklicken ---
+
+def gen_sfx_raptor() -> list[float]:
+    # Greifvogel-Ruf (Mäusebussard / Wanderfalke): abfallendes "Hiäääh"
+    dur = 0.52
+    n = int(dur * SAMPLE_RATE)
+    out = []
+    phase = 0.0
+    for i in range(n):
+        t = i / SAMPLE_RATE
+        u = t / dur
+        env = math.sin(math.pi * u) ** 0.85 * math.exp(-u * 1.4)
+        freq = 2550.0 - 950.0 * (u ** 0.75) + 45.0 * math.sin(2.0 * math.pi * 24.0 * t)
+        phase += 2.0 * math.pi * freq / SAMPLE_RATE
+        s = 0.72 * math.sin(phase) + 0.22 * math.sin(phase * 2.0) + 0.06 * math.sin(phase * 3.0)
+        out.append(s * env)
+    return normalize(out, peak=0.34)
+
+
+def gen_sfx_pigeon() -> list[float]:
+    # Sanftes Gurren (Stadttaube): "Ruu-ruu"
+    dur = 0.58
+    n = int(dur * SAMPLE_RATE)
+    out = [0.0] * n
+    for start, length, f0, f1 in [(0.02, 0.22, 430.0, 490.0), (0.28, 0.26, 460.0, 390.0)]:
+        i0 = int(start * SAMPLE_RATE)
+        ln = int(length * SAMPLE_RATE)
+        phase = 0.0
+        for j in range(ln):
+            idx = i0 + j
+            if idx >= n:
+                break
+            u = j / ln
+            t = j / SAMPLE_RATE
+            env = math.sin(math.pi * u) ** 1.1
+            flutter = 0.78 + 0.22 * math.sin(2.0 * math.pi * 26.0 * t)
+            freq = f0 + (f1 - f0) * u
+            phase += 2.0 * math.pi * freq / SAMPLE_RATE
+            out[idx] += (0.85 * math.sin(phase) + 0.15 * math.sin(phase * 2.0)) * env * flutter
+    return normalize(out, peak=0.34)
+
+
+def gen_sfx_heron() -> list[float]:
+    # Kurzer tiefer Reiher-Ruf: "Kroah"
+    rng = random.Random(510)
+    dur = 0.42
+    n = int(dur * SAMPLE_RATE)
+    noise = lowpass([rng.uniform(-1.0, 1.0) for _ in range(n)], 900.0)
+    out = []
+    phase = 0.0
+    for i in range(n):
+        t = i / SAMPLE_RATE
+        u = t / dur
+        env = math.sin(math.pi * u) ** 0.9 * math.exp(-u * 1.1)
+        freq = 330.0 - 90.0 * u
+        phase += 2.0 * math.pi * freq / SAMPLE_RATE
+        rasp = 0.55 * math.sin(phase) + 0.28 * math.sin(phase * 2.0) + 0.17 * math.sin(phase * 3.0)
+        out.append((rasp * 0.72 + noise[i] * 0.28) * env)
+    return normalize(out, peak=0.34)
+
+
+def gen_sfx_rodent() -> list[float]:
+    # Kurzes doppeltes Piepsen (Feldmaus / Wanderratte)
+    dur = 0.32
+    n = int(dur * SAMPLE_RATE)
+    out = [0.0] * n
+    for start, f0, f1 in [(0.02, 2600.0, 3400.0), (0.15, 2900.0, 3700.0)]:
+        i0 = int(start * SAMPLE_RATE)
+        ln = int(0.095 * SAMPLE_RATE)
+        phase = 0.0
+        for j in range(ln):
+            idx = i0 + j
+            if idx >= n:
+                break
+            u = j / ln
+            env = math.sin(math.pi * u) ** 1.2
+            freq = f0 + (f1 - f0) * math.sin(math.pi * u)
+            phase += 2.0 * math.pi * freq / SAMPLE_RATE
+            out[idx] += math.sin(phase) * env
+    return normalize(out, peak=0.32)
+
+
+def gen_sfx_hare() -> list[float]:
+    # Weiches Hoppel-Klopfen + kurzes Rascheln (Feldhase)
+    rng = random.Random(520)
+    dur = 0.34
+    n = int(dur * SAMPLE_RATE)
+    rustle = highpass(lowpass([rng.uniform(-1.0, 1.0) for _ in range(n)], 1800.0), 400.0)
+    out = [0.0] * n
+    for start, f_start in [(0.02, 165.0), (0.15, 195.0)]:
+        i0 = int(start * SAMPLE_RATE)
+        ln = int(0.11 * SAMPLE_RATE)
+        phase = 0.0
+        for j in range(ln):
+            idx = i0 + j
+            if idx >= n:
+                break
+            t = j / SAMPLE_RATE
+            env = math.exp(-t * 34.0) * min(1.0, t / 0.004)
+            freq = f_start * math.exp(-t * 9.0) + 55.0
+            phase += 2.0 * math.pi * freq / SAMPLE_RATE
+            out[idx] += math.sin(phase) * env * 0.85
+    for i in range(n):
+        u = i / n
+        out[i] += rustle[i] * math.sin(math.pi * u) * 0.22
+    return normalize(out, peak=0.34)
+
+
+def gen_sfx_fox_marten() -> list[float]:
+    # Kurzes helles Fuchs-Bellen / Marder-Keckern
+    dur = 0.36
+    n = int(dur * SAMPLE_RATE)
+    out = [0.0] * n
+    for start, length, f0, f1 in [(0.02, 0.13, 520.0, 860.0), (0.18, 0.14, 620.0, 440.0)]:
+        i0 = int(start * SAMPLE_RATE)
+        ln = int(length * SAMPLE_RATE)
+        phase = 0.0
+        for j in range(ln):
+            idx = i0 + j
+            if idx >= n:
+                break
+            u = j / ln
+            env = math.sin(math.pi * u) ** 0.9
+            freq = f0 + (f1 - f0) * u
+            phase += 2.0 * math.pi * freq / SAMPLE_RATE
+            s = 0.70 * math.sin(phase) + 0.22 * math.sin(phase * 2.0) + 0.08 * math.sin(phase * 3.0)
+            out[idx] += s * env
+    return normalize(out, peak=0.34)
+
+
+def gen_sfx_wolf() -> list[float]:
+    # Kurzes, freundliches entferntes Wolfsheulen
+    dur = 0.78
+    n = int(dur * SAMPLE_RATE)
+    out = []
+    phase = 0.0
+    for i in range(n):
+        t = i / SAMPLE_RATE
+        u = t / dur
+        env = math.sin(math.pi * u) ** 1.15
+        # Steigt an und fällt weich ab
+        freq = 340.0 + 190.0 * math.sin(math.pi * (u ** 0.85))
+        phase += 2.0 * math.pi * freq / SAMPLE_RATE
+        s = 0.78 * math.sin(phase) + 0.17 * math.sin(phase * 2.0) + 0.05 * math.sin(phase * 3.0)
+        out.append(s * env)
+    return normalize(out, peak=0.34)
+
+
+def gen_sfx_lynx() -> list[float]:
+    # Kurzer sanfter Luchs-Laut (weiches Katzen-Maunzen / Gurren)
+    dur = 0.44
+    n = int(dur * SAMPLE_RATE)
+    out = []
+    phase = 0.0
+    for i in range(n):
+        t = i / SAMPLE_RATE
+        u = t / dur
+        env = math.sin(math.pi * u) ** 1.0
+        freq = 540.0 + 160.0 * math.sin(math.pi * u) - 110.0 * u
+        phase += 2.0 * math.pi * freq / SAMPLE_RATE
+        s = 0.75 * math.sin(phase) + 0.20 * math.sin(phase * 2.0) + 0.05 * math.sin(phase * 3.0)
+        out.append(s * env)
+    return normalize(out, peak=0.34)
+
+
+def gen_sfx_deer() -> list[float]:
+    # Sanfter kurzer Reh-Laut
+    dur = 0.40
+    n = int(dur * SAMPLE_RATE)
+    out = []
+    phase = 0.0
+    for i in range(n):
+        t = i / SAMPLE_RATE
+        u = t / dur
+        env = math.sin(math.pi * u) ** 1.0
+        freq = 640.0 - 150.0 * u + 20.0 * math.sin(2.0 * math.pi * 16.0 * t)
+        phase += 2.0 * math.pi * freq / SAMPLE_RATE
+        s = 0.76 * math.sin(phase) + 0.24 * math.sin(phase * 2.0)
+        out.append(s * env)
+    return normalize(out, peak=0.33)
+
+
+def gen_sfx_boar() -> list[float]:
+    # Kurzes tiefes Wildschwein-Grunzen (2 kurze Impulse)
+    rng = random.Random(530)
+    dur = 0.42
+    n = int(dur * SAMPLE_RATE)
+    noise = lowpass([rng.uniform(-1.0, 1.0) for _ in range(n)], 420.0)
+    out = [0.0] * n
+    for start, length in [(0.02, 0.14), (0.20, 0.17)]:
+        i0 = int(start * SAMPLE_RATE)
+        ln = int(length * SAMPLE_RATE)
+        phase = 0.0
+        for j in range(ln):
+            idx = i0 + j
+            if idx >= n:
+                break
+            u = j / ln
+            env = math.sin(math.pi * u) ** 0.85
+            freq = 135.0 - 35.0 * u
+            phase += 2.0 * math.pi * freq / SAMPLE_RATE
+            s = 0.60 * math.sin(phase) + 0.25 * math.sin(phase * 2.0) + 0.15 * noise[idx]
+            out[idx] += s * env
+    return normalize(out, peak=0.36)
+
+
+def gen_sfx_fish() -> list[float]:
+    # Freundliches Wasser-Blubb (Rotauge / Hecht / Wasserfloh)
+    dur = 0.28
+    n = int(dur * SAMPLE_RATE)
+    out = [0.0] * n
+    for start, f0, f1 in [(0.01, 320.0, 740.0), (0.12, 460.0, 960.0)]:
+        i0 = int(start * SAMPLE_RATE)
+        ln = int(0.11 * SAMPLE_RATE)
+        phase = 0.0
+        for j in range(ln):
+            idx = i0 + j
+            if idx >= n:
+                break
+            t = j / SAMPLE_RATE
+            u = j / ln
+            env = math.sin(math.pi * u) * math.exp(-t * 14.0)
+            freq = f0 + (f1 - f0) * (u ** 1.3)
+            phase += 2.0 * math.pi * freq / SAMPLE_RATE
+            out[idx] += math.sin(phase) * env
+    return normalize(out, peak=0.36)
+
+
+def gen_sfx_plant() -> list[float]:
+    # Sanftes Blätterrauschen beim Anklicken einer Pflanze
+    rng = random.Random(540)
+    dur = 0.24
+    n = int(dur * SAMPLE_RATE)
+    rustle = highpass(lowpass([rng.uniform(-1.0, 1.0) for _ in range(n)], 2400.0), 650.0)
+    out = [rustle[i] * (math.sin(math.pi * i / n) ** 1.2) for i in range(n)]
+    return normalize(out, peak=0.28)
 
 
 def main() -> None:
@@ -316,11 +549,25 @@ def main() -> None:
     write_wav("event_alert.wav", gen_event_alert())
     write_wav("success_jingle.wav", gen_success_jingle())
     write_wav("soft_hint.wav", gen_soft_hint())
+
     write_wav("ambient_wiese.wav", gen_ambient_wiese())
     write_wav("ambient_wald.wav", gen_ambient_wald())
     write_wav("ambient_stadt.wav", gen_ambient_stadt())
     write_wav("ambient_gewaesser.wav", gen_ambient_gewaesser())
-    print("Fertig! Alle 10 WAV-Dateien wurden erzeugt.")
+
+    write_wav("sfx_raptor.wav", gen_sfx_raptor())
+    write_wav("sfx_pigeon.wav", gen_sfx_pigeon())
+    write_wav("sfx_heron.wav", gen_sfx_heron())
+    write_wav("sfx_rodent.wav", gen_sfx_rodent())
+    write_wav("sfx_hare.wav", gen_sfx_hare())
+    write_wav("sfx_fox_marten.wav", gen_sfx_fox_marten())
+    write_wav("sfx_wolf.wav", gen_sfx_wolf())
+    write_wav("sfx_lynx.wav", gen_sfx_lynx())
+    write_wav("sfx_deer.wav", gen_sfx_deer())
+    write_wav("sfx_boar.wav", gen_sfx_boar())
+    write_wav("sfx_fish.wav", gen_sfx_fish())
+    write_wav("sfx_plant.wav", gen_sfx_plant())
+    print("Fertig! Alle 22 WAV-Dateien wurden erzeugt.")
 
 
 if __name__ == "__main__":

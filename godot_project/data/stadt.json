@@ -9,7 +9,7 @@
   "base_model": "res://assets/models/base_stadt.glb",
   "ambient_audio": "res://assets/audio/ambient_stadt.wav",
   "is_aquatic": false,
-  "subtitle_entdecker": "Parkgrün, Essensreste, Stadttauben, Ratten, Wanderfalken und Hauskatzen in der Stadt.",
+  "subtitle_entdecker": "Parkgrün, Essensreste, Stadttauben, Ratten, Wanderfalken und Steinmarder in der Stadt.",
   "subtitle_forscher": "Urbanes Ökosystem (Kulturfolger): Zusammenspiel aus Grünflächen, menschlichem Abfall, Beutetieren und Stadträubern.",
   "merksatz_entdecker": "Auch die Stadt ist ein Lebensraum! Weniger herumliegende Essensreste und grüne Parks sorgen ganz ohne Gewalt dafür, dass es nicht zu viele Tauben und Ratten gibt – und Wanderfalken fühlen sich wohl.",
   "merksatz_forscher": "In urbanen Ökosystemen wirken menschliche Abfälle wie eine künstliche Nahrungsbasis für Kulturfolger (Taube, Wanderratte). Sauberkeit, Fütterungsregeln und Grünflächen regulieren Populationen nachhaltig zusammen mit Sekundärkonsumenten wie dem Wanderfalken.",
@@ -110,7 +110,7 @@
         { "target": "parkgruen", "rate": 0.062, "half_sat": 35.0, "gain": 0.94 }
       ],
       "eats_text": "Samen aus Parks & Essensreste",
-      "eaten_by_text": "Wanderfalke, Hauskatze",
+      "eaten_by_text": "Wanderfalke, Steinmarder",
       "fun_fact_entdecker": "Stadttauben stammen ursprünglich von Felsentauben ab – hohe Hausfassaden sind für sie wie steile Felsen!",
       "fun_fact_forscher": "Als typischer Kulturfolger nutzt die Stadttaube Gebäude als Felsen-Ersatz; ihr Bestand hängt stark vom Fütterungs- und Abfallangebot ab."
     },
@@ -137,7 +137,7 @@
         { "target": "parkgruen", "rate": 0.045, "half_sat": 38.0, "gain": 0.72 }
       ],
       "eats_text": "Essensreste / Abfall & Samen",
-      "eaten_by_text": "Hauskatze",
+      "eaten_by_text": "Steinmarder",
       "fun_fact_entdecker": "Wanderratten sind extrem schlau, können super schwimmen und leben in großen Familien-Gruppen!",
       "fun_fact_forscher": "Hoch anpassungsfähiger Allesfresser mit hoher Reproduktionsrate bei großem Abfallangebot."
     },
@@ -168,15 +168,15 @@
       "fun_fact_forscher": "Brütet heute auf Kirchtürmen und Hochhäusern und wirkt als natürlicher Regulator für Stadttauben-Bestände."
     },
     {
-      "id": "hauskatze",
-      "name": "Hauskatze",
+      "id": "steinmarder",
+      "name": "Steinmarder",
       "tier": "secondary",
-      "role_entdecker": "Räuber am Boden",
-      "role_forscher": "Sekundärkonsument (Freigänger-Prädator)",
-      "color": "#D4813B",
-      "model": "res://assets/models/hauskatze.glb",
+      "role_entdecker": "Räuber in der Stadt",
+      "role_forscher": "Sekundärkonsument (urbaner Kulturfolger-Prädator)",
+      "color": "#7A5236",
+      "model": "res://assets/models/steinmarder.glb",
       "movement": "walk",
-      "scale": 1.05,
+      "scale": 1.1,
       "y_offset": 0.0,
       "initial": 8.0,
       "carrying_capacity": 24.0,
@@ -190,9 +190,9 @@
         { "target": "stadttaube", "rate": 0.024, "half_sat": 24.0, "gain": 0.85 }
       ],
       "eats_text": "Wanderratte, Stadttaube",
-      "eaten_by_text": "Räuber in Höfen & Parks",
-      "fun_fact_entdecker": "Katzen laufen auf Samtpfoten fast völlig lautlos und sehen selbst in der Dämmerung noch erstaunlich gut!",
-      "fun_fact_forscher": "Als opportunistischer Sekundärkonsument jagt die Hauskatze im Siedlungsraum Kleinsäuger und Vögel."
+      "eaten_by_text": "Spitzenräuber in Parks, Dachböden & Höfen",
+      "fun_fact_entdecker": "Der Steinmarder klettert blitzschnell an Dachrinnen hoch und hat einen auffälligen weißen Fleck an der Kehle!",
+      "fun_fact_forscher": "Als echter wilder Kulturfolger lebt der Steinmarder auf Dachböden und in Parks und reguliert dort als Sekundärkonsument Ratten und Tauben."
     }
   ],
   "events": [

@@ -190,11 +190,13 @@ func _sync_agents_to_sim() -> void:
 		var pool: Array = _agent_pools[sid]
 
 		var pop := float(sim.populations.get(sid, 0.0))
-		var max_ag := int(sp.get("max_agents", 10))
-		var per_ag := maxf(0.5, float(sp.get("pop_per_agent", 3.0)))
+		var tier := str(sp.get("tier", "primary"))
+		var cap := maxf(10.0, float(sp.get("carrying_capacity", 60.0)))
+		var max_vis := 16 if tier == "producer" else (14 if tier == "primary" else 7)
 		var desired := 0
 		if pop >= 0.4:
-			desired = clampi(int(ceil(pop / per_ag)), 1, max_ag)
+			var frac := clampf(pop / cap, 0.0, 1.0)
+			desired = clampi(int(round(frac * float(max_vis))), 1, max_vis)
 
 		# Spawnen
 		while pool.size() < desired:
@@ -402,5 +404,5 @@ func select_agent(agent: Agent3D) -> void:
 	_selected_agent = agent
 	if _selected_agent != null:
 		_selected_agent.set_selected(true)
-		AudioMgr.play_sfx("pop")
+		AudioMgr.play_animal_sound(_selected_agent.species_id)
 	emit_signal("agent_selected", _selected_agent)

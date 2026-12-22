@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://bx8ke0i5g2fkt"
-path="res://.godot/imported/hauskatze.glb-14cc0c693c2fd438ab8e8b7ae825a9ad.scn"
+uid="uid://cnm1eby06yffx"
+path="res://.godot/imported/steinmarder.glb-1d936268582e5197250389ed5f690aa2.scn"
 
 [deps]
 
-source_file="res://assets/models/hauskatze.glb"
-dest_files=["res://.godot/imported/hauskatze.glb-14cc0c693c2fd438ab8e8b7ae825a9ad.scn"]
+source_file="res://assets/models/steinmarder.glb"
+dest_files=["res://.godot/imported/steinmarder.glb-1d936268582e5197250389ed5f690aa2.scn"]
 
 [params]
 

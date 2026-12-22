@@ -92,8 +92,9 @@ class SimMirror:
         if is_aquatic_o2:
             algen = self.pops.get("algen", 30.0)
             wp = self.pops.get("wasserpflanzen", 55.0)
-            self.nutrient_load = max(0.0, self.nutrient_load - 0.55 * dt)
-            o2_prod = 0.28 * (wp / 60.0) + 0.14
+            plant_uptake = 0.55 + 0.55 * (wp / 100.0)
+            self.nutrient_load = max(0.0, self.nutrient_load - plant_uptake * dt)
+            o2_prod = 0.32 * (wp / 60.0) + 0.16
             bloom_drain = ((algen - 55.0) / 24.0) ** 1.45 * 1.15 if algen > 55.0 else 0.0
             base_dem = 0.22 + 0.08 * (self.nutrient_load / 50.0)
             d_env = (o2_prod - base_dem - bloom_drain) * 2.2 + env_rate_sum
@@ -120,7 +121,9 @@ class SimMirror:
             r = float(sp.get("growth_rate", 0.16)) * growth_mults.get(sid, 1.0)
             sens = float(sp.get("env_sensitivity", 0.7))
             if is_aquatic_o2 and sid == "algen":
-                env_effect = 1.0 + (self.nutrient_load / 32.0) * sens
+                wp_now = self.pops.get("wasserpflanzen", 50.0)
+                nutrient_comp = clamp(1.0 - (wp_now / 100.0) * 0.42, 0.45, 1.0) if (self.nutrient_load < 12.0 and P > 40.0) else 1.0
+                env_effect = (1.0 + (self.nutrient_load / 32.0) * sens) * nutrient_comp
             elif is_aquatic_o2 and sid == "wasserpflanzen":
                 shade = 1.0 - max(0.0, self.water_turbidity - 0.35) * 0.95 * sens
                 env_effect = clamp(shade, 0.18, 1.25)
@@ -134,6 +137,10 @@ class SimMirror:
             logistic = (r * env_effect + sup_bonus) * P * (1.0 - P / max(K, 1.0))
             seed = 0.18 * env_effect if (P > 0.4 and env_effect > 0.35) else 0.0
             decay = float(sp.get("decay_rate", 0.015)) * decay_mults.get(sid, 1.0) * P
+            if is_aquatic_o2 and sid == "algen" and self.nutrient_load < 10.0 and P > 42.0:
+                wp_dom = self.pops.get("wasserpflanzen", 0.0)
+                if wp_dom > 55.0:
+                    decay += 0.042 * ((wp_dom - 55.0) / 45.0) * P
             deltas[sid] += logistic + seed - decay
 
         for sp in self.species_list:
@@ -260,6 +267,19 @@ def verify_habitat(hid: str) -> bool:
         print(
             f"  Umkippen-Mechanik: ohne Hilfe min O2={min_o2_unmit:.1f}% (<35%), "
             f"mit Rettung min O2={min_o2_saved:.1f}% (>40%) [{'OK' if umkippen_ok else 'FAIL'}]"
+        )
+
+        # Test 3b: Kompletter Kollaps (alle Tiere tot, Algen 92%, O2 5%) -> Rettung durch Belüftung + Schilf-Ufer!
+        rec = SimMirror(hab, {"env": 5.0, "algen": 92.0, "wasserpflanzen": 45.0, "wasserfloh": 0.0, "rotauge": 0.0, "hecht": 0.0, "nutrient_load": 40.0})
+        rec.trigger_event("belueftung")
+        rec.trigger_event("schilf_ufer")
+        rec.run_days(25.0)
+        rec_ok = (rec.env_value > 55.0) and (rec.pops["algen"] < 55.0)
+        if not rec_ok:
+            ok = False
+        print(
+            f"  Rettung nach Total-Kollaps: nach 25T O2={rec.env_value:.1f}% (>55%), "
+            f"Algen={rec.pops['algen']:.1f}% (<55%) [{'OK' if rec_ok else 'FAIL'}]"
         )
 
     return ok

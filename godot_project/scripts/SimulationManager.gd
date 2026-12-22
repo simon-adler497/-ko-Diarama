@@ -15,6 +15,7 @@ signal challenge_updated(status: Dictionary)
 signal challenge_finished(success: bool, reason: String)
 signal challenge_quiz_triggered(challenge: Dictionary)
 signal micro_feedback(species_id: String, kind: String) # "eat", "breed", "hunt", "warn"
+signal ecosystem_alert(title: String, body: String)
 
 const SIM_DT := 0.05                 # 20 Substeps pro Simulationstag
 const BASE_DAYS_PER_SEC := 1.25      # 1x = 1.25 Tage/Sekunde (2x = 2.5 Tage/s -> 60 Tage = 24s)
@@ -54,6 +55,8 @@ var history: Array[Dictionary] = []
 var _last_history_day: float = -1.0
 var _sim_accum: float = 0.0
 var _feedback_accum: float = 0.0
+var _pond_tipped_alerted: bool = false
+var _recolonize_accum: float = 0.0
 
 # Vorhersage-Stopp
 var active_prediction: Dictionary = {} # {event_id, event_name, target_species, guess, start_day, start_value, end_day, prediction_data}
@@ -106,6 +109,8 @@ func reset_simulation() -> void:
 	current_weather = "none"
 	nutrient_load = 0.0
 	water_turbidity = 0.12
+	_pond_tipped_alerted = false
+	_recolonize_accum = 0.0
 
 	challenge_completed = false
 	challenge_failed = false
@@ -221,16 +226,17 @@ func _step_fixed(dt: float) -> void:
 		# Gewässer-Spezialmechanik: Nährstoffe -> Algenblüte -> Absterben zehrt O2!
 		var algen := float(populations.get("algen", 30.0))
 		var wasserpflanzen := float(populations.get("wasserpflanzen", 55.0))
-		# Nährstoffe bauen sich langsam ab
-		nutrient_load = maxf(0.0, nutrient_load - 0.55 * dt)
-		# Wasserpflanzen produzieren Sauerstoff, übermäßige Algen (>58%) zehren O2 beim Absterben!
-		var o2_production := 0.28 * (wasserpflanzen / 60.0) + 0.14
+		# Nährstoffe bauen sich langsam ab (schneller bei vielen Wasserpflanzen)
+		var plant_uptake := 0.55 + 0.55 * (wasserpflanzen / 100.0)
+		nutrient_load = maxf(0.0, nutrient_load - plant_uptake * dt)
+		# Wasserpflanzen produzieren Sauerstoff, übermäßige Algen (>55%) zehren O2 beim Absterben!
+		var o2_production := 0.32 * (wasserpflanzen / 60.0) + 0.16
 		var algal_bloom_drain := 0.0
 		if algen > 55.0:
 			algal_bloom_drain = pow((algen - 55.0) / 24.0, 1.45) * 1.15
 		var base_o2_demand := 0.22 + 0.08 * (nutrient_load / 50.0)
 		var d_env := (o2_production - base_o2_demand - algal_bloom_drain) * 2.2 + env_rate_sum
-		# Sanfte Oberflächen-Diffusion Richtung 70% wenn Algen moderat sind
+		# Sanfte Oberflächen-Diffusion Richtung 74% wenn Algen moderat sind
 		if algen <= 58.0:
 			d_env += (drift_target - env_value) * drift_rate
 		env_value = clampf(env_value + d_env * dt, 0.0, 100.0)
@@ -262,8 +268,12 @@ func _step_fixed(dt: float) -> void:
 		# Umweltwirkung auf Produzenten
 		var env_effect := 1.0
 		if is_aquatic_o2 and sid == "algen":
-			# Algen boomen bei Nährstoff-Überschuss!
-			env_effect = 1.0 + (nutrient_load / 32.0) * sens
+			# Algen boomen bei Nährstoff-Überschuss; gesunde Wasserpflanzen begrenzen übermäßige Algen bei wenig Dünger
+			var wp_now := float(populations.get("wasserpflanzen", 50.0))
+			var nutrient_comp := 1.0
+			if nutrient_load < 12.0 and P > 40.0:
+				nutrient_comp = clampf(1.0 - (wp_now / 100.0) * 0.42, 0.45, 1.0)
+			env_effect = (1.0 + (nutrient_load / 32.0) * sens) * nutrient_comp
 		elif is_aquatic_o2 and sid == "wasserpflanzen":
 			# Starke Algentrübung nimmt Wasserpflanzen das Licht!
 			var shade := 1.0 - maxf(0.0, water_turbidity - 0.35) * 0.95 * sens
@@ -284,6 +294,11 @@ func _step_fixed(dt: float) -> void:
 		if P > 0.4 and env_effect > 0.35:
 			seed_regrow = 0.18 * env_effect
 		var decay := float(sp.get("decay_rate", 0.015)) * float(decay_mults.get(sid, 1.0)) * P
+		# Wenn Wasserpflanzen dominieren und wenig Dünger da ist, sinken überschüssige Algen (>42%) wieder ab
+		if is_aquatic_o2 and sid == "algen" and nutrient_load < 10.0 and P > 42.0:
+			var wp_dom := float(populations.get("wasserpflanzen", 0.0))
+			if wp_dom > 55.0:
+				decay += 0.042 * ((wp_dom - 55.0) / 45.0) * P
 
 		deltas[sid] = float(deltas[sid]) + logistic + seed_regrow - decay
 		species_energy[sid] = clampf(P * (0.7 + 0.3 * clampf(env_effect, 0.2, 1.1)), 0.0, 100.0)
@@ -358,6 +373,38 @@ func _step_fixed(dt: float) -> void:
 		if new_val < 0.35:
 			new_val = 0.0
 		populations[sid] = new_val
+
+	# 5b. Gewässer: Umkippen-Meldung & sanfte natürliche Wiederbesiedlung nach Rettung
+	if is_aquatic_o2:
+		var alg_now := float(populations.get("algen", 0.0))
+		var wf_now := float(populations.get("wasserfloh", 0.0))
+		var rot_now := float(populations.get("rotauge", 0.0))
+		var hecht_now := float(populations.get("hecht", 0.0))
+		var all_fish_gone := (wf_now < 0.5 and rot_now < 0.5 and hecht_now < 0.5)
+
+		if not _pond_tipped_alerted and (env_value < 28.0 or (all_fish_gone and alg_now > 58.0)):
+			_pond_tipped_alerted = true
+			emit_signal(
+				"ecosystem_alert",
+				"Achtung: Der Teich ist umgekippt!",
+				"Zu viele Algen haben beim Absterben den Sauerstoff (O2) im Wasser verbraucht. Dadurch finden Wasserflöhe und Fische keine Luft mehr.\n\nVorschlag zur Rettung:\n1. Klicke auf „Belüftung / Frischwasser“ und „Schilf-Ufer anlegen“, um Algen abzubauen und Sauerstoff zurückzubringen.\n2. Sobald O2 wieder über 50 % steigt, kannst du links mit (+) neue Tiere einsetzen – oder sie kehren über Frischwasser langsam von selbst zurück."
+			)
+		elif _pond_tipped_alerted and env_value > 55.0 and alg_now < 52.0:
+			_pond_tipped_alerted = false
+
+		# Sanfte natürliche Wiederbesiedlung bei klarem, sauerstoffreichem Wasser
+		if env_value > 52.0 and alg_now < 55.0:
+			_recolonize_accum += dt
+			if _recolonize_accum >= 4.0:
+				_recolonize_accum = 0.0
+				if wf_now < 0.5:
+					populations["wasserfloh"] = 8.0
+				elif rot_now < 0.5:
+					populations["rotauge"] = 6.0
+				elif hecht_now < 0.5 and rot_now >= 12.0:
+					populations["hecht"] = 2.5
+		else:
+			_recolonize_accum = 0.0
 
 	# 6. Verlauf & Trends alle 1.0 Simulationstage aufzeichnen
 	if sim_day - _last_history_day >= 1.0 or _last_history_day < 0.0:

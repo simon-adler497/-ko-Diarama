@@ -32,6 +32,7 @@ var _foodweb_btn: Button
 var _audio_mute_btn: Button
 var _audio_popover: PanelContainer
 var _sfx_slider: HSlider
+var _animal_slider: HSlider
 var _amb_slider: HSlider
 
 # Linke Steuerleiste
@@ -114,6 +115,7 @@ func bind_simulation(simulation: SimulationManager) -> void:
 	sim.history_recorded.connect(func(_pt): _graph.on_new_history_point())
 	sim.event_started.connect(_on_event_started)
 	sim.prediction_ready.connect(_on_prediction_ready)
+	sim.ecosystem_alert.connect(_on_ecosystem_alert)
 	AudioMgr.mute_changed.connect(_sync_audio_ui)
 
 
@@ -443,56 +445,7 @@ func _build_hud() -> void:
 	)
 	tb.add_child(audio_cfg_btn)
 
-	# 2. TON-EINSTELLUNGS-POPOVER (oben rechts unter Kopfzeile)
-	_audio_popover = PanelContainer.new()
-	_audio_popover.anchor_left = 1.0
-	_audio_popover.anchor_right = 1.0
-	_audio_popover.anchor_top = 0.0
-	_audio_popover.anchor_bottom = 0.0
-	_audio_popover.offset_left = -260
-	_audio_popover.offset_right = -12
-	_audio_popover.offset_top = 64
-	_audio_popover.offset_bottom = 195
-	_audio_popover.visible = false
-	_audio_popover.z_index = 20
-	_hud.add_child(_audio_popover)
-
-	var ap_box := VBoxContainer.new()
-	ap_box.add_theme_constant_override("separation", 6)
-	_audio_popover.add_child(ap_box)
-
-	var ap_title := Label.new()
-	ap_title.text = "Ton-Einstellungen"
-	ap_title.add_theme_font_size_override("font_size", 15)
-	ap_box.add_child(ap_title)
-
-	var sfx_lbl := Label.new()
-	sfx_lbl.text = "Klick- & Signal-Sounds"
-	sfx_lbl.add_theme_font_size_override("font_size", 13)
-	ap_box.add_child(sfx_lbl)
-
-	_sfx_slider = HSlider.new()
-	_sfx_slider.min_value = 0.0
-	_sfx_slider.max_value = 1.0
-	_sfx_slider.step = 0.05
-	_sfx_slider.value = AudioMgr.sfx_volume
-	_sfx_slider.value_changed.connect(func(v: float): AudioMgr.set_sfx_volume(v))
-	ap_box.add_child(_sfx_slider)
-
-	var amb_lbl := Label.new()
-	amb_lbl.text = "Natur- & Hintergrundgeräusche"
-	amb_lbl.add_theme_font_size_override("font_size", 13)
-	ap_box.add_child(amb_lbl)
-
-	_amb_slider = HSlider.new()
-	_amb_slider.min_value = 0.0
-	_amb_slider.max_value = 1.0
-	_amb_slider.step = 0.05
-	_amb_slider.value = AudioMgr.ambient_volume
-	_amb_slider.value_changed.connect(func(v: float): AudioMgr.set_ambient_volume(v))
-	ap_box.add_child(_amb_slider)
-
-	# 3. LINKE LEISTE (Umweltfaktor + Ereignisse + Bestände + Forscher-Regler)
+	# 2. LINKE LEISTE (Umweltfaktor + Ereignisse + Bestände + Forscher-Regler)
 	_left_panel = PanelContainer.new()
 	_left_panel.anchor_left = 0.0
 	_left_panel.anchor_right = 0.0
@@ -758,6 +711,80 @@ func _build_hud() -> void:
 	_sp_energy_bar.value = 75.0
 	_sp_energy_bar.custom_minimum_size = Vector2(115, 16)
 	live_row.add_child(_sp_energy_bar)
+
+	# 7. TON-EINSTELLUNGS-POPOVER (als letztes Kind von _hud, damit Klicks/Regler über der rechten Leiste funktionieren!)
+	_audio_popover = PanelContainer.new()
+	_audio_popover.anchor_left = 1.0
+	_audio_popover.anchor_right = 1.0
+	_audio_popover.anchor_top = 0.0
+	_audio_popover.anchor_bottom = 0.0
+	_audio_popover.offset_left = -280
+	_audio_popover.offset_right = -12
+	_audio_popover.offset_top = 64
+	_audio_popover.offset_bottom = 266
+	_audio_popover.visible = false
+	_audio_popover.mouse_filter = Control.MOUSE_FILTER_STOP
+	_audio_popover.add_theme_stylebox_override("panel", UITheme.make_box(UITheme.COL_BG_CARD, UITheme.COL_INFO, 12, 2, 12, 10))
+	_hud.add_child(_audio_popover)
+
+	var ap_box := VBoxContainer.new()
+	ap_box.add_theme_constant_override("separation", 6)
+	_audio_popover.add_child(ap_box)
+
+	var ap_hdr := HBoxContainer.new()
+	ap_box.add_child(ap_hdr)
+	var ap_title := Label.new()
+	ap_title.text = "Ton-Einstellungen"
+	ap_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ap_title.add_theme_font_size_override("font_size", 15)
+	ap_hdr.add_child(ap_title)
+
+	var ap_close := Button.new()
+	ap_close.text = "x"
+	ap_close.pressed.connect(func():
+		AudioMgr.play_sfx("click")
+		_audio_popover.visible = false
+	)
+	ap_hdr.add_child(ap_close)
+
+	var sfx_lbl := Label.new()
+	sfx_lbl.text = "Klick- & Signal-Sounds"
+	sfx_lbl.add_theme_font_size_override("font_size", 13)
+	ap_box.add_child(sfx_lbl)
+
+	_sfx_slider = HSlider.new()
+	_sfx_slider.min_value = 0.0
+	_sfx_slider.max_value = 1.0
+	_sfx_slider.step = 0.05
+	_sfx_slider.value = AudioMgr.sfx_volume
+	_sfx_slider.value_changed.connect(func(v: float): AudioMgr.set_sfx_volume(v))
+	ap_box.add_child(_sfx_slider)
+
+	var ani_lbl := Label.new()
+	ani_lbl.text = "Tiergeräusche (beim Anklicken)"
+	ani_lbl.add_theme_font_size_override("font_size", 13)
+	ap_box.add_child(ani_lbl)
+
+	_animal_slider = HSlider.new()
+	_animal_slider.min_value = 0.0
+	_animal_slider.max_value = 1.0
+	_animal_slider.step = 0.05
+	_animal_slider.value = AudioMgr.animal_volume
+	_animal_slider.value_changed.connect(func(v: float): AudioMgr.set_animal_volume(v))
+	ap_box.add_child(_animal_slider)
+
+	var amb_lbl := Label.new()
+	amb_lbl.text = "Natur- & Hintergrundgeräusche"
+	amb_lbl.add_theme_font_size_override("font_size", 13)
+	ap_box.add_child(amb_lbl)
+
+	_amb_slider = HSlider.new()
+	_amb_slider.min_value = 0.0
+	_amb_slider.max_value = 1.0
+	_amb_slider.step = 0.05
+	_amb_slider.value = AudioMgr.ambient_volume
+	_amb_slider.value_changed.connect(func(v: float): AudioMgr.set_ambient_volume(v))
+	ap_box.add_child(_amb_slider)
 
 
 func _build_forscher_sliders() -> void:
@@ -1067,8 +1094,6 @@ func _rebuild_habitat_controls() -> void:
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		btn.text = _format_event_button_label(ev, 0.0)
 		btn.tooltip_text = HabitatData.get_localized(ev, "description", is_forscher)
-		if str(ev.get("kind", "")) == "measure":
-			UITheme.style_accent_button(btn, UITheme.COL_ACCENT)
 		var captured_id := eid
 		btn.pressed.connect(func(): _on_event_button_pressed(captured_id))
 		_events_box.add_child(btn)
@@ -1332,8 +1357,8 @@ func _on_event_button_pressed(event_id: String) -> void:
 	if ev.is_empty():
 		return
 
-	# Vorhersage-Stopp auslösen, wenn aktiviert & noch keine Vorhersage läuft
-	if prediction_stop_enabled and sim.active_prediction.is_empty() and ev.has("prediction"):
+	# Vorhersage-Stopp bei JEDEM Ereignis-/Maßnahmen-Klick anzeigen, wenn aktiviert
+	if prediction_stop_enabled and ev.has("prediction"):
 		_was_running_before_pred = sim.is_running
 		sim.is_running = false
 		_sync_play_button()
@@ -1397,6 +1422,20 @@ func _on_prediction_ready(res: Dictionary) -> void:
 	)
 	_res_action_btn.text = "Weiter beobachten"
 	_res_reflection_btn.visible = true
+	_result_dialog.visible = true
+	_sync_dimmer()
+
+
+func _on_ecosystem_alert(title: String, body: String) -> void:
+	if sim:
+		sim.is_running = false
+		_sync_play_button()
+	AudioMgr.play_sfx("event")
+	_res_title_lbl.text = title
+	_res_title_lbl.add_theme_color_override("font_color", UITheme.COL_DANGER)
+	_res_body_lbl.text = body
+	_res_action_btn.text = "Verstanden & weiter"
+	_res_reflection_btn.visible = false
 	_result_dialog.visible = true
 	_sync_dimmer()
 

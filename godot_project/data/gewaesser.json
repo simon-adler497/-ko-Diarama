@@ -234,11 +234,11 @@
       "description_entdecker": "Frisches Wasser plätschert in den Teich und wirbelt Sauerstoffbläschen ein – Algen werden verdünnt!",
       "description_forscher": "Mechanische Belüftung und Frischwasserzufuhr heben den O₂-Gehalt schnell an und spülen überschüssige Nährstoffe aus.",
       "effects": {
-        "env_delta": 24.0,
-        "env_rate": 1.25,
-        "nutrient_delta": -38.0,
-        "pop_multipliers": { "algen": 0.62 },
-        "growth_multipliers": { "algen": 0.62 }
+        "env_delta": 32.0,
+        "env_rate": 1.9,
+        "nutrient_delta": -65.0,
+        "pop_multipliers": { "algen": 0.45 },
+        "growth_multipliers": { "algen": 0.45 }
       },
       "prediction": {
         "target_species": "algen",
@@ -284,12 +284,12 @@
       "description_entdecker": "Am Ufer werden Schilf und Unterwasserpflanzen gepflanzt! Sie filtern Dünger raus und produzieren Sauerstoff.",
       "description_forscher": "Ufer- und Makrophyten-Bepflanzung entzieht dem Wasser überschüssige Nährstoffe, steigert die O₂-Produktion und hemmt Algen.",
       "effects": {
-        "env_delta": 12.0,
-        "env_rate": 0.65,
-        "nutrient_delta": -32.0,
-        "pop_deltas": { "wasserpflanzen": 24.0 },
-        "pop_multipliers": { "algen": 0.76 },
-        "growth_multipliers": { "wasserpflanzen": 1.45 }
+        "env_delta": 18.0,
+        "env_rate": 1.05,
+        "nutrient_delta": -55.0,
+        "pop_deltas": { "wasserpflanzen": 28.0 },
+        "pop_multipliers": { "algen": 0.58 },
+        "growth_multipliers": { "wasserpflanzen": 1.55, "algen": 0.55 }
       },
       "prediction": {
         "target_species": "wasserpflanzen",
