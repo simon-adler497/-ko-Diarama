@@ -526,11 +526,11 @@ def gen_sfx_boar() -> list[float]:
 
 
 def gen_sfx_fish() -> list[float]:
-    # Freundliches Wasser-Blubb (Rotauge / Hecht / Wasserfloh)
-    dur = 0.28
+    # Freundliches, helles Wasser-Blubb für Kleinfisch / Rotauge
+    dur = 0.30
     n = int(dur * SAMPLE_RATE)
     out = [0.0] * n
-    for start, f0, f1 in [(0.01, 320.0, 740.0), (0.12, 460.0, 960.0)]:
+    for start, f0, f1 in [(0.01, 380.0, 820.0), (0.13, 520.0, 1040.0)]:
         i0 = int(start * SAMPLE_RATE)
         ln = int(0.11 * SAMPLE_RATE)
         phase = 0.0
@@ -544,7 +544,65 @@ def gen_sfx_fish() -> list[float]:
             freq = f0 + (f1 - f0) * (u ** 1.3)
             phase += 2.0 * math.pi * freq / SAMPLE_RATE
             out[idx] += math.sin(phase) * env
-    return normalize(out, peak=0.36)
+    return normalize(out, peak=0.35)
+
+
+def gen_sfx_pike() -> list[float]:
+    # Kraftvoller Raubfisch-Stoß & tiefes Unterwasser-Zuschnappen für den Hecht
+    rng = random.Random(555)
+    dur = 0.44
+    n = int(dur * SAMPLE_RATE)
+    whoosh = highpass(lowpass([rng.uniform(-1.0, 1.0) for _ in range(n)], 1150.0), 140.0)
+    out = [0.0] * n
+    # Tiefer kräftiger Wasser-Schlag (Schwanzflossen-Antritt) + Schnapp-Impuls
+    phase = 0.0
+    for i in range(n):
+        t = i / SAMPLE_RATE
+        u = t / dur
+        # Kraftvoller tiefer Schwung (165 Hz -> 62 Hz)
+        thump_env = math.exp(-t * 9.5) * min(1.0, t / 0.008)
+        freq = 165.0 * math.exp(-t * 6.0) + 58.0
+        phase += 2.0 * math.pi * freq / SAMPLE_RATE
+        thump = (0.78 * math.sin(phase) + 0.22 * math.sin(phase * 2.0)) * thump_env
+        # Wasser-Wusch beim Vorstoßen
+        surge_env = math.sin(math.pi * min(1.0, u * 1.15)) ** 1.3 * math.exp(-u * 1.2)
+        out[i] = thump * 0.72 + whoosh[i] * surge_env * 0.55
+    # Kurzer knackiger Kiefer-Schnapp bei t = 0.14s
+    i0 = int(0.14 * SAMPLE_RATE)
+    ln = int(0.065 * SAMPLE_RATE)
+    p2 = 0.0
+    for j in range(ln):
+        idx = i0 + j
+        if idx >= n:
+            break
+        t = j / SAMPLE_RATE
+        env = math.exp(-t * 52.0) * min(1.0, t / 0.003)
+        f2 = 420.0 * math.exp(-t * 18.0) + 120.0
+        p2 += 2.0 * math.pi * f2 / SAMPLE_RATE
+        out[idx] += math.sin(p2) * env * 0.55
+    return normalize(out, peak=0.38)
+
+
+def gen_sfx_daphnia() -> list[float]:
+    # Zartes, hohes, schnelles Mini-Perlen für den Wasserfloh-Schwarm
+    dur = 0.34
+    n = int(dur * SAMPLE_RATE)
+    out = [0.0] * n
+    bubbles = [(0.01, 950.0, 1650.0), (0.08, 1250.0, 2100.0), (0.16, 1100.0, 1950.0), (0.23, 1400.0, 2350.0)]
+    for start, f0, f1 in bubbles:
+        i0 = int(start * SAMPLE_RATE)
+        ln = int(0.065 * SAMPLE_RATE)
+        phase = 0.0
+        for j in range(ln):
+            idx = i0 + j
+            if idx >= n:
+                break
+            u = j / ln
+            env = math.sin(math.pi * u) ** 1.3
+            freq = f0 + (f1 - f0) * (u ** 1.4)
+            phase += 2.0 * math.pi * freq / SAMPLE_RATE
+            out[idx] += math.sin(phase) * env
+    return normalize(out, peak=0.30)
 
 
 def gen_sfx_plant() -> list[float]:
@@ -582,8 +640,10 @@ def main() -> None:
     write_wav("sfx_deer.wav", gen_sfx_deer())
     write_wav("sfx_boar.wav", gen_sfx_boar())
     write_wav("sfx_fish.wav", gen_sfx_fish())
+    write_wav("sfx_pike.wav", gen_sfx_pike())
+    write_wav("sfx_daphnia.wav", gen_sfx_daphnia())
     write_wav("sfx_plant.wav", gen_sfx_plant())
-    print("Fertig! Alle 22 WAV-Dateien wurden erzeugt.")
+    print("Fertig! Alle 24 WAV-Dateien wurden erzeugt.")
 
 
 if __name__ == "__main__":

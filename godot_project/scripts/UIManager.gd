@@ -465,6 +465,7 @@ func _build_hud() -> void:
 	_left_panel.offset_right = 266
 	_left_panel.offset_top = 54
 	_left_panel.offset_bottom = -8
+	_left_panel.clip_contents = true
 	_left_panel.add_theme_stylebox_override("panel", UITheme.make_box(UITheme.COL_BG_PANEL, UITheme.COL_BORDER, 10, 1, 8, 6))
 	_hud.add_child(_left_panel)
 
@@ -485,6 +486,8 @@ func _build_hud() -> void:
 	_env_name_lbl.text = "Bodenfeuchte"
 	_env_name_lbl.add_theme_font_size_override("font_size", 13)
 	_env_name_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_env_name_lbl.clip_text = true
+	_env_name_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_env_name_lbl.mouse_filter = Control.MOUSE_FILTER_STOP
 	env_hdr.add_child(_env_name_lbl)
 
@@ -550,16 +553,17 @@ func _build_hud() -> void:
 	left_box.add_child(_forscher_section)
 	_build_forscher_sliders()
 
-	# 4. RECHTE LEISTE (kompakte Karte oben rechts – Diagramm bleibt ausgewogen, nicht nach unten gestreckt!)
+	# 4. RECHTE LEISTE (exakt gleich hoch wie die linke Leiste; Diagramm behält ausgewogene Höhe)
 	_right_panel = PanelContainer.new()
 	_right_panel.anchor_left = 1.0
 	_right_panel.anchor_right = 1.0
 	_right_panel.anchor_top = 0.0
-	_right_panel.anchor_bottom = 0.0
+	_right_panel.anchor_bottom = 1.0
 	_right_panel.offset_left = -316
 	_right_panel.offset_right = -8
 	_right_panel.offset_top = 54
-	_right_panel.offset_bottom = 490
+	_right_panel.offset_bottom = -8
+	_right_panel.clip_contents = true
 	_right_panel.add_theme_stylebox_override("panel", UITheme.make_box(UITheme.COL_BG_PANEL, UITheme.COL_BORDER, 10, 1, 8, 6))
 	_hud.add_child(_right_panel)
 

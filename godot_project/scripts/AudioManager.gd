@@ -40,11 +40,11 @@ const SPECIES_SOUND_MAP := {
 	"wanderratte": "rodent",
 	"wanderfalke": "raptor",
 	"steinmarder": "fox_marten",
-	"algen": "fish",
+	"algen": "plant",
 	"wasserpflanzen": "plant",
-	"wasserfloh": "fish",
+	"wasserfloh": "daphnia",
 	"rotauge": "fish",
-	"hecht": "fish",
+	"hecht": "pike",
 	"graureiher": "heron",
 }
 
@@ -94,6 +94,8 @@ func _preload_sfx() -> void:
 		"deer": "res://assets/audio/sfx_deer.wav",
 		"boar": "res://assets/audio/sfx_boar.wav",
 		"fish": "res://assets/audio/sfx_fish.wav",
+		"pike": "res://assets/audio/sfx_pike.wav",
+		"daphnia": "res://assets/audio/sfx_daphnia.wav",
 		"plant": "res://assets/audio/sfx_plant.wav",
 	}
 	for key in animal_sounds.keys():
