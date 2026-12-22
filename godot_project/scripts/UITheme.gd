@@ -89,10 +89,10 @@ static func make_box(
 	return sb
 
 
-static func style_accent_button(btn: Button, bg: Color, text_col: Color = Color.WHITE) -> void:
-	btn.add_theme_stylebox_override("normal", make_box(bg, bg.darkened(0.15), 9, 1, 12, 7))
-	btn.add_theme_stylebox_override("hover", make_box(bg.lightened(0.08), bg.darkened(0.1), 9, 2, 12, 7))
-	btn.add_theme_stylebox_override("pressed", make_box(bg.darkened(0.15), bg.darkened(0.25), 9, 2, 12, 7))
+static func style_accent_button(btn: Button, bg: Color, text_col: Color = Color.WHITE, pad_x: int = 12, pad_y: int = 7) -> void:
+	btn.add_theme_stylebox_override("normal", make_box(bg, bg.darkened(0.15), 8, 1, pad_x, pad_y))
+	btn.add_theme_stylebox_override("hover", make_box(bg.lightened(0.08), bg.darkened(0.1), 8, 2, pad_x, pad_y))
+	btn.add_theme_stylebox_override("pressed", make_box(bg.darkened(0.15), bg.darkened(0.25), 8, 2, pad_x, pad_y))
 	btn.add_theme_color_override("font_color", text_col)
 	btn.add_theme_color_override("font_hover_color", text_col)
 	btn.add_theme_color_override("font_pressed_color", text_col)

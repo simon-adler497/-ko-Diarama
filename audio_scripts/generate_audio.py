@@ -346,21 +346,37 @@ def gen_sfx_pigeon() -> list[float]:
 
 
 def gen_sfx_heron() -> list[float]:
-    # Kurzer tiefer Reiher-Ruf: "Kroah"
-    rng = random.Random(510)
-    dur = 0.42
+    # Klarer, melodischer Wasservogel-Ruf für den Graureiher (zwei helle Vogel-Silben)
+    dur = 0.56
     n = int(dur * SAMPLE_RATE)
-    noise = lowpass([rng.uniform(-1.0, 1.0) for _ in range(n)], 900.0)
-    out = []
-    phase = 0.0
-    for i in range(n):
-        t = i / SAMPLE_RATE
-        u = t / dur
-        env = math.sin(math.pi * u) ** 0.9 * math.exp(-u * 1.1)
-        freq = 330.0 - 90.0 * u
-        phase += 2.0 * math.pi * freq / SAMPLE_RATE
-        rasp = 0.55 * math.sin(phase) + 0.28 * math.sin(phase * 2.0) + 0.17 * math.sin(phase * 3.0)
-        out.append((rasp * 0.72 + noise[i] * 0.28) * env)
+    out = [0.0] * n
+    syllables = [
+        (0.02, 0.20, 1480.0, 1980.0, 1320.0),
+        (0.26, 0.25, 1620.0, 1280.0, 1080.0),
+    ]
+    for start, length, f0, f_mid, f1 in syllables:
+        i0 = int(start * SAMPLE_RATE)
+        ln = int(length * SAMPLE_RATE)
+        phase = 0.0
+        for j in range(ln):
+            idx = i0 + j
+            if idx >= n:
+                break
+            u = j / ln
+            t = j / SAMPLE_RATE
+            env = (math.sin(math.pi * u) ** 0.9) * math.exp(-u * 0.45)
+            if u < 0.45:
+                freq = f0 + (f_mid - f0) * (u / 0.45)
+            else:
+                freq = f_mid + (f1 - f_mid) * ((u - 0.45) / 0.55)
+            freq += 35.0 * math.sin(2.0 * math.pi * 28.0 * t)
+            phase += 2.0 * math.pi * freq / SAMPLE_RATE
+            s = (
+                0.76 * math.sin(phase)
+                + 0.18 * math.sin(phase * 2.0)
+                + 0.06 * math.sin(phase * 3.0)
+            )
+            out[idx] += s * env
     return normalize(out, peak=0.34)
 
 

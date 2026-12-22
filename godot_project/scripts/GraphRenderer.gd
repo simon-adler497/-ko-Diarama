@@ -24,10 +24,11 @@ var _dragging_pan: bool = false
 var _drag_last_x: float = 0.0
 var _drag_accum_px: float = 0.0
 
-# Hover-Zustand
+# Hover- & Auswahl-Zustand
 var _mouse_inside: bool = false
 var _mouse_pos: Vector2 = Vector2.ZERO
 var _external_highlight_id: String = ""
+var _selected_species_id: String = ""
 var _last_plot: Rect2 = Rect2()
 
 
@@ -50,6 +51,7 @@ func bind_simulation(simulation: SimulationManager) -> void:
 	scroll_start_idx = 0
 	auto_follow_live = true
 	_external_highlight_id = ""
+	_selected_species_id = ""
 	_sync_scroll_bounds()
 	queue_redraw()
 
@@ -74,6 +76,12 @@ func set_species_visible(species_id: String, show_line: bool) -> void:
 func set_highlighted_species(species_id: String) -> void:
 	if _external_highlight_id != species_id:
 		_external_highlight_id = species_id
+		queue_redraw()
+
+
+func set_selected_species(species_id: String) -> void:
+	if _selected_species_id != species_id:
+		_selected_species_id = species_id
 		queue_redraw()
 
 
@@ -253,7 +261,9 @@ func _draw() -> void:
 				best_dist = d
 				hover_nearest_id = sid
 
-	var active_hl := _external_highlight_id if not _external_highlight_id.is_empty() else hover_nearest_id
+	var active_hl := _external_highlight_id
+	if active_hl.is_empty():
+		active_hl = hover_nearest_id if not hover_nearest_id.is_empty() else _selected_species_id
 
 	# 1) Produzenten als dezente Prozent-Flächen zeichnen
 	for sp in sp_list:

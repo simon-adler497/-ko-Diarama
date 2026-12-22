@@ -16,8 +16,14 @@ var _root: Control
 var _start_menu: Control
 var _hud: Control
 var _start_col: VBoxContainer
+var _top_bar: PanelContainer
+var _top_bar_box: HBoxContainer
 var _left_panel: PanelContainer
 var _right_panel: PanelContainer
+var _left_toggle_btn: Button
+var _right_toggle_btn: Button
+var _left_visible: bool = true
+var _right_visible: bool = true
 var _start_cards_grid: GridContainer
 
 # Kopfzeile
@@ -307,25 +313,27 @@ func _build_hud() -> void:
 	_hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(_hud)
 
-	# 1. KOPFZEILE (Top Bar)
-	var top_bar := PanelContainer.new()
-	top_bar.anchor_left = 0.0
-	top_bar.anchor_right = 1.0
-	top_bar.anchor_top = 0.0
-	top_bar.anchor_bottom = 0.0
-	top_bar.offset_left = 10
-	top_bar.offset_right = -10
-	top_bar.offset_top = 8
-	top_bar.offset_bottom = 58
-	top_bar.add_theme_stylebox_override("panel", UITheme.make_box(UITheme.COL_BG_PANEL, UITheme.COL_BORDER, 12, 1, 10, 6))
-	_hud.add_child(top_bar)
+	# 1. KOPFZEILE (Top Bar – kompakt & iPad-tauglich, damit rechts nichts abgeschnitten wird!)
+	_top_bar = PanelContainer.new()
+	_top_bar.anchor_left = 0.0
+	_top_bar.anchor_right = 1.0
+	_top_bar.anchor_top = 0.0
+	_top_bar.anchor_bottom = 0.0
+	_top_bar.offset_left = 8
+	_top_bar.offset_right = -8
+	_top_bar.offset_top = 6
+	_top_bar.offset_bottom = 48
+	_top_bar.add_theme_stylebox_override("panel", UITheme.make_box(UITheme.COL_BG_PANEL, UITheme.COL_BORDER, 10, 1, 7, 4))
+	_hud.add_child(_top_bar)
 
-	var tb := HBoxContainer.new()
-	tb.add_theme_constant_override("separation", 6)
-	top_bar.add_child(tb)
+	_top_bar_box = HBoxContainer.new()
+	_top_bar_box.add_theme_constant_override("separation", 4)
+	_top_bar.add_child(_top_bar_box)
+	var tb := _top_bar_box
 
 	var menu_btn := Button.new()
-	menu_btn.text = "Lebensräume"
+	menu_btn.text = "Menü"
+	menu_btn.tooltip_text = "Zur Lebensraum-Auswahl"
 	menu_btn.pressed.connect(func():
 		AudioMgr.play_sfx("click")
 		show_start_menu()
@@ -334,7 +342,7 @@ func _build_hud() -> void:
 
 	_habitat_title_lbl = Label.new()
 	_habitat_title_lbl.text = "Wiese"
-	_habitat_title_lbl.add_theme_font_size_override("font_size", 17)
+	_habitat_title_lbl.add_theme_font_size_override("font_size", 14)
 	tb.add_child(_habitat_title_lbl)
 
 	tb.add_child(VSeparator.new())
@@ -372,9 +380,9 @@ func _build_hud() -> void:
 
 	_day_lbl = Label.new()
 	_day_lbl.text = "Tag 0"
-	_day_lbl.custom_minimum_size = Vector2(68, 0)
+	_day_lbl.custom_minimum_size = Vector2(52, 0)
 	_day_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_day_lbl.add_theme_font_size_override("font_size", 15)
+	_day_lbl.add_theme_font_size_override("font_size", 12)
 	tb.add_child(_day_lbl)
 
 	var spacer := Control.new()
@@ -438,24 +446,26 @@ func _build_hud() -> void:
 
 	var audio_cfg_btn := Button.new()
 	audio_cfg_btn.text = "Regler"
-	audio_cfg_btn.tooltip_text = "Lautstärke für Klick- und Naturgeräusche"
+	audio_cfg_btn.tooltip_text = "Lautstärke für Klick-, Tier- und Naturgeräusche"
 	audio_cfg_btn.pressed.connect(func():
 		AudioMgr.play_sfx("click")
 		_audio_popover.visible = not _audio_popover.visible
 	)
 	tb.add_child(audio_cfg_btn)
 
-	# 2. LINKE LEISTE (kompakt & ohne Scrollen im Entdecker- und Forscher-Modus)
+	_apply_topbar_compact_style(12)
+
+	# 2. LINKE LEISTE (kompakt & ohne Scrollen; Ereignisse wieder untereinander)
 	_left_panel = PanelContainer.new()
 	_left_panel.anchor_left = 0.0
 	_left_panel.anchor_right = 0.0
 	_left_panel.anchor_top = 0.0
 	_left_panel.anchor_bottom = 1.0
-	_left_panel.offset_left = 10
-	_left_panel.offset_right = 296
-	_left_panel.offset_top = 64
+	_left_panel.offset_left = 8
+	_left_panel.offset_right = 266
+	_left_panel.offset_top = 54
 	_left_panel.offset_bottom = -8
-	_left_panel.add_theme_stylebox_override("panel", UITheme.make_box(UITheme.COL_BG_PANEL, UITheme.COL_BORDER, 12, 1, 9, 7))
+	_left_panel.add_theme_stylebox_override("panel", UITheme.make_box(UITheme.COL_BG_PANEL, UITheme.COL_BORDER, 10, 1, 8, 6))
 	_hud.add_child(_left_panel)
 
 	var left_scroll := ScrollContainer.new()
@@ -515,11 +525,10 @@ func _build_hud() -> void:
 	ev_hdr.add_theme_font_size_override("font_size", 13)
 	left_box.add_child(ev_hdr)
 
-	# 2-Spalten-Raster spart viel Höhe, sodass nichts gescrollt werden muss!
+	# Ereignisse & Maßnahmen untereinander (1 Spalte, kompakt)
 	_events_grid = GridContainer.new()
-	_events_grid.columns = 2
-	_events_grid.add_theme_constant_override("h_separation", 4)
-	_events_grid.add_theme_constant_override("v_separation", 4)
+	_events_grid.columns = 1
+	_events_grid.add_theme_constant_override("v_separation", 3)
 	left_box.add_child(_events_grid)
 
 	# Direkte +/- Bestandsanpassung (kompakte Zeilen)
@@ -541,41 +550,42 @@ func _build_hud() -> void:
 	left_box.add_child(_forscher_section)
 	_build_forscher_sliders()
 
-	# 4. RECHTE LEISTE (Live-Diagramm + Scrollbar + Legende mit Hover-Highlight)
+	# 4. RECHTE LEISTE (Live-Diagramm + Scrollbar + kompakte Legende mit Hover-Highlight)
 	_right_panel = PanelContainer.new()
 	_right_panel.anchor_left = 1.0
 	_right_panel.anchor_right = 1.0
 	_right_panel.anchor_top = 0.0
 	_right_panel.anchor_bottom = 1.0
-	_right_panel.offset_left = -336
-	_right_panel.offset_right = -10
-	_right_panel.offset_top = 66
-	_right_panel.offset_bottom = -10
+	_right_panel.offset_left = -316
+	_right_panel.offset_right = -8
+	_right_panel.offset_top = 54
+	_right_panel.offset_bottom = -8
+	_right_panel.add_theme_stylebox_override("panel", UITheme.make_box(UITheme.COL_BG_PANEL, UITheme.COL_BORDER, 10, 1, 8, 6))
 	_hud.add_child(_right_panel)
 
 	var right_box := VBoxContainer.new()
-	right_box.add_theme_constant_override("separation", 7)
+	right_box.add_theme_constant_override("separation", 5)
 	_right_panel.add_child(right_box)
 
 	var g_hdr := Label.new()
 	g_hdr.text = "Bestandsverlauf (live)"
-	g_hdr.add_theme_font_size_override("font_size", 15)
+	g_hdr.add_theme_font_size_override("font_size", 14)
 	right_box.add_child(g_hdr)
 
 	_graph = GraphRenderer.new()
-	_graph.custom_minimum_size = Vector2(290, 210)
+	_graph.custom_minimum_size = Vector2(270, 210)
 	_graph.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_graph.scroll_state_changed.connect(_on_graph_scroll_state_changed)
 	right_box.add_child(_graph)
 
 	# Zeit-Scrollbar unter dem Diagramm + Live-Button
 	var scroll_row := HBoxContainer.new()
-	scroll_row.add_theme_constant_override("separation", 6)
+	scroll_row.add_theme_constant_override("separation", 5)
 	right_box.add_child(scroll_row)
 
 	_graph_scroll = HScrollBar.new()
 	_graph_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_graph_scroll.custom_minimum_size = Vector2(0, 16)
+	_graph_scroll.custom_minimum_size = Vector2(0, 14)
 	_graph_scroll.min_value = 0.0
 	_graph_scroll.max_value = 1.0
 	_graph_scroll.page = 1.0
@@ -587,7 +597,8 @@ func _build_hud() -> void:
 
 	_graph_live_btn = Button.new()
 	_graph_live_btn.text = "Live"
-	_graph_live_btn.custom_minimum_size = Vector2(48, 0)
+	_graph_live_btn.custom_minimum_size = Vector2(42, 0)
+	_graph_live_btn.add_theme_font_size_override("font_size", 11)
 	_graph_live_btn.tooltip_text = "Zurück zum aktuellen Tag springen"
 	_graph_live_btn.pressed.connect(func():
 		AudioMgr.play_sfx("click")
@@ -598,14 +609,49 @@ func _build_hud() -> void:
 	var leg_hint := Label.new()
 	leg_hint.text = "Über Diagramm oder Liste fahren, um Linien zu erkennen:"
 	leg_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	leg_hint.add_theme_font_size_override("font_size", 11)
+	leg_hint.add_theme_font_size_override("font_size", 10)
 	leg_hint.add_theme_color_override("font_color", UITheme.COL_TEXT_MUTED)
 	right_box.add_child(leg_hint)
 
 	_legend_box = GridContainer.new()
 	_legend_box.columns = 1
-	_legend_box.add_theme_constant_override("v_separation", 4)
+	_legend_box.add_theme_constant_override("v_separation", 2)
 	right_box.add_child(_legend_box)
+
+	# Ein-/Ausblend-Buttons für linke & rechte Spalte (super praktisch auf iPad & Beamer!)
+	_left_toggle_btn = Button.new()
+	_left_toggle_btn.text = "<"
+	_left_toggle_btn.tooltip_text = "Linke Leiste ausblenden / einblenden"
+	_left_toggle_btn.add_theme_font_size_override("font_size", 12)
+	_left_toggle_btn.anchor_left = 0.0
+	_left_toggle_btn.anchor_right = 0.0
+	_left_toggle_btn.anchor_top = 0.0
+	_left_toggle_btn.anchor_bottom = 0.0
+	_left_toggle_btn.offset_top = 56
+	_left_toggle_btn.offset_bottom = 84
+	_left_toggle_btn.pressed.connect(func():
+		AudioMgr.play_sfx("click")
+		_left_visible = not _left_visible
+		_sync_sidebar_visibility()
+	)
+	_hud.add_child(_left_toggle_btn)
+
+	_right_toggle_btn = Button.new()
+	_right_toggle_btn.text = ">"
+	_right_toggle_btn.tooltip_text = "Rechte Leiste ausblenden / einblenden"
+	_right_toggle_btn.add_theme_font_size_override("font_size", 12)
+	_right_toggle_btn.anchor_left = 1.0
+	_right_toggle_btn.anchor_right = 1.0
+	_right_toggle_btn.anchor_top = 0.0
+	_right_toggle_btn.anchor_bottom = 0.0
+	_right_toggle_btn.offset_top = 56
+	_right_toggle_btn.offset_bottom = 84
+	_right_toggle_btn.pressed.connect(func():
+		AudioMgr.play_sfx("click")
+		_right_visible = not _right_visible
+		_sync_sidebar_visibility()
+	)
+	_hud.add_child(_right_toggle_btn)
 
 	# 5. VORHERSAGE-TRACKING-BANNER & EVENT-TOAST (oben Mitte)
 	_pred_banner = PanelContainer.new()
@@ -674,6 +720,9 @@ func _build_hud() -> void:
 	sc_close.pressed.connect(func():
 		AudioMgr.play_sfx("click")
 		_species_card.visible = false
+		_selected_agent = null
+		if _graph:
+			_graph.set_selected_species("")
 	)
 	sc_top.add_child(sc_close)
 
@@ -1159,21 +1208,25 @@ func _rebuild_habitat_controls() -> void:
 		row.add_child(b_plus)
 		_adjust_rows.add_child(row)
 
-	# Legende rechts (mit Farbpunkt, Hover-Highlight im Diagramm & Info-Button)
+	# Legende rechts (noch kompakter: kleine Schrift, kleiner Info-Button, Hover-Highlight)
 	for c in _legend_box.get_children():
 		c.queue_free()
 	_legend_counts.clear()
+
+	var info_norm := UITheme.make_box(Color(0.93, 0.95, 0.93, 1.0), UITheme.COL_BORDER, 6, 1, 5, 1)
+	var info_hover := UITheme.make_box(Color(0.86, 0.92, 0.88, 1.0), UITheme.COL_ACCENT, 6, 1, 5, 1)
+	var chk_empty := StyleBoxEmpty.new()
 
 	for sp in sim.species_list:
 		var sid := str(sp["id"])
 		var col := Color.html(str(sp.get("color", "#4FA83B")))
 		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 6)
+		row.add_theme_constant_override("separation", 4)
 		row.mouse_filter = Control.MOUSE_FILTER_PASS
 
 		var swatch := ColorRect.new()
 		swatch.color = col
-		swatch.custom_minimum_size = Vector2(12, 12)
+		swatch.custom_minimum_size = Vector2(9, 9)
 		swatch.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(swatch)
 
@@ -1181,8 +1234,12 @@ func _rebuild_habitat_controls() -> void:
 		chk.button_pressed = true
 		chk.text = str(sp["name"])
 		chk.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		chk.add_theme_font_size_override("font_size", 13)
+		chk.add_theme_font_size_override("font_size", 11)
 		chk.add_theme_color_override("font_color", col.darkened(0.22))
+		chk.add_theme_stylebox_override("normal", chk_empty)
+		chk.add_theme_stylebox_override("hover", chk_empty)
+		chk.add_theme_stylebox_override("pressed", chk_empty)
+		chk.add_theme_stylebox_override("focus", chk_empty)
 		chk.tooltip_text = "%s – im Diagramm hervorheben oder ein-/ausblenden" % str(sp["name"])
 		chk.toggled.connect(func(on: bool):
 			AudioMgr.play_sfx("click")
@@ -1194,9 +1251,9 @@ func _rebuild_habitat_controls() -> void:
 
 		var cnt := Label.new()
 		cnt.text = "0"
-		cnt.custom_minimum_size = Vector2(44, 0)
+		cnt.custom_minimum_size = Vector2(36, 0)
 		cnt.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		cnt.add_theme_font_size_override("font_size", 13)
+		cnt.add_theme_font_size_override("font_size", 11)
 		cnt.mouse_filter = Control.MOUSE_FILTER_STOP
 		cnt.mouse_entered.connect(func(): _graph.set_highlighted_species(sid))
 		cnt.mouse_exited.connect(func(): _graph.set_highlighted_species(""))
@@ -1206,7 +1263,10 @@ func _rebuild_habitat_controls() -> void:
 		var info_btn := Button.new()
 		info_btn.text = "Info"
 		info_btn.tooltip_text = "Steckbrief von %s anzeigen" % str(sp["name"])
-		info_btn.custom_minimum_size = Vector2(44, 0)
+		info_btn.custom_minimum_size = Vector2(36, 20)
+		info_btn.add_theme_font_size_override("font_size", 11)
+		info_btn.add_theme_stylebox_override("normal", info_norm)
+		info_btn.add_theme_stylebox_override("hover", info_hover)
 		info_btn.mouse_entered.connect(func(): _graph.set_highlighted_species(sid))
 		info_btn.mouse_exited.connect(func(): _graph.set_highlighted_species(""))
 		info_btn.pressed.connect(func():
@@ -1219,11 +1279,12 @@ func _rebuild_habitat_controls() -> void:
 func set_forscher_mode(forscher: bool) -> void:
 	is_forscher = forscher
 	if is_forscher:
-		UITheme.style_accent_button(_forscher_btn, UITheme.COL_INFO)
+		UITheme.style_accent_button(_forscher_btn, UITheme.COL_INFO, Color.WHITE, 7, 3)
 		_reset_button_style(_entdecker_btn)
 	else:
-		UITheme.style_accent_button(_entdecker_btn, UITheme.COL_INFO)
+		UITheme.style_accent_button(_entdecker_btn, UITheme.COL_INFO, Color.WHITE, 7, 3)
 		_reset_button_style(_forscher_btn)
+	_apply_topbar_compact_style(11 if get_viewport().get_visible_rect().size.x < 1100.0 else 12)
 
 	if sim == null or sim.habitat.is_empty():
 		return
@@ -1294,10 +1355,10 @@ func _sync_play_button() -> void:
 		return
 	if sim.is_running:
 		_play_btn.text = "Pause"
-		UITheme.style_accent_button(_play_btn, UITheme.COL_WARN)
+		UITheme.style_accent_button(_play_btn, UITheme.COL_WARN, Color.WHITE, 7, 3)
 	else:
 		_play_btn.text = "Start"
-		UITheme.style_accent_button(_play_btn, UITheme.COL_ACCENT)
+		UITheme.style_accent_button(_play_btn, UITheme.COL_ACCENT, Color.WHITE, 7, 3)
 
 
 func _sync_speed_buttons() -> void:
@@ -1306,9 +1367,10 @@ func _sync_speed_buttons() -> void:
 	for spd in _speed_btns.keys():
 		var b := _speed_btns[spd] as Button
 		if is_equal_approx(float(spd), sim.speed_multiplier):
-			UITheme.style_accent_button(b, UITheme.COL_ACCENT)
+			UITheme.style_accent_button(b, UITheme.COL_ACCENT, Color.WHITE, 6, 3)
 		else:
 			_reset_button_style(b)
+	_apply_topbar_compact_style(11 if get_viewport().get_visible_rect().size.x < 1100.0 else 12)
 
 
 func _sync_audio_ui(is_muted: bool) -> void:
@@ -1470,12 +1532,19 @@ func show_species_card(agent: Agent3D) -> void:
 	_selected_agent = agent
 	if agent == null or not is_instance_valid(agent) or sim == null:
 		_species_card.visible = false
+		if _graph:
+			_graph.set_selected_species("")
 		return
 
 	var sp := HabitatData.get_species_by_id(sim.habitat, agent.species_id)
 	if sp.is_empty():
 		_species_card.visible = false
+		if _graph:
+			_graph.set_selected_species("")
 		return
+
+	if _graph:
+		_graph.set_selected_species(agent.species_id)
 
 	var col := Color.html(str(sp.get("color", "#4FA83B")))
 	_sp_name_lbl.text = str(sp["name"])
@@ -1512,15 +1581,65 @@ func open_reflection_card(banner_msg: String) -> void:
 	_sync_dimmer()
 
 
+func _apply_topbar_compact_style(fsize: int) -> void:
+	if _top_bar_box == null:
+		return
+	var pad_x := 6 if fsize <= 11 else 8
+	var pad_y := 3 if fsize <= 11 else 4
+	var norm := UITheme.make_box(Color(0.93, 0.95, 0.93, 1.0), UITheme.COL_BORDER, 7, 1, pad_x, pad_y)
+	var hov := UITheme.make_box(Color(0.86, 0.92, 0.88, 1.0), UITheme.COL_ACCENT, 7, 2, pad_x, pad_y)
+	for child in _top_bar_box.get_children():
+		if child is Button:
+			var b := child as Button
+			b.add_theme_font_size_override("font_size", fsize)
+			if not b.has_theme_stylebox_override("normal"):
+				b.add_theme_stylebox_override("normal", norm)
+				b.add_theme_stylebox_override("hover", hov)
+		elif child is Label:
+			(child as Label).add_theme_font_size_override("font_size", fsize + (1 if child == _habitat_title_lbl else 0))
+
+
+func _sync_sidebar_visibility() -> void:
+	var vp := get_viewport().get_visible_rect().size
+	var compact := vp.x < 1140.0
+	var lw := 240 if compact else 266
+	var rw := 284 if compact else 316
+
+	if _left_panel:
+		_left_panel.visible = _left_visible
+		_left_panel.offset_right = lw
+	if _right_panel:
+		_right_panel.visible = _right_visible
+		_right_panel.offset_left = -rw
+
+	if _left_toggle_btn:
+		if _left_visible:
+			_left_toggle_btn.text = "<"
+			_left_toggle_btn.offset_left = lw + 4
+			_left_toggle_btn.offset_right = lw + 28
+		else:
+			_left_toggle_btn.text = "> Steuerung"
+			_left_toggle_btn.offset_left = 8
+			_left_toggle_btn.offset_right = 104
+
+	if _right_toggle_btn:
+		if _right_visible:
+			_right_toggle_btn.text = ">"
+			_right_toggle_btn.offset_left = -(rw + 28)
+			_right_toggle_btn.offset_right = -(rw + 4)
+		else:
+			_right_toggle_btn.text = "Verlauf <"
+			_right_toggle_btn.offset_left = -92
+			_right_toggle_btn.offset_right = -8
+
+
 func _on_viewport_resized() -> void:
 	var vp := get_viewport().get_visible_rect().size
 	if vp.x <= 0.0 or vp.y <= 0.0:
 		return
-	var compact := vp.x < 1140.0
-	if _left_panel:
-		_left_panel.offset_right = 264 if compact else 296
-	if _right_panel:
-		_right_panel.offset_left = -296 if compact else -336
+	var top_fsize := 11 if vp.x < 1100.0 else 12
+	_apply_topbar_compact_style(top_fsize)
+	_sync_sidebar_visibility()
 	if _start_col:
 		_start_col.custom_minimum_size.x = clampf(vp.x - 72.0, 620.0, 920.0)
 	if _reflection_card:
