@@ -1,0 +1,49 @@
+name: Deploy Öko-Diorama 3D to GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build_and_deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Export Godot 4 Web Build (Single-Threaded, Compatibility)
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.8.0
+          include-templates: true
+
+      - name: Run Godot Headless Import & Web Export
+        run: |
+          mkdir -p build/web
+          godot --headless --path godot_project --import
+          godot --headless --path godot_project --export-release "Web" ../build/web/index.html
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

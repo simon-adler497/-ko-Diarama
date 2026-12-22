@@ -32,6 +32,9 @@ var _forscher_btn: Button
 var _pred_toggle_btn: Button
 var _foodweb_btn: Button
 var _audio_mute_btn: Button
+var _start_col: VBoxContainer
+var _left_panel: PanelContainer
+var _right_panel: PanelContainer
 var _audio_popover: PanelContainer
 var _sfx_slider: HSlider
 var _amb_slider: HSlider
@@ -113,6 +116,9 @@ func _ready() -> void:
 	_build_overlays()
 	_build_start_menu()
 
+	get_viewport().size_changed.connect(_on_viewport_resized)
+	_on_viewport_resized()
+
 	_hud.visible = false
 	_start_menu.visible = true
 
@@ -148,10 +154,11 @@ func _build_start_menu() -> void:
 	center.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.add_child(center)
 
-	var col := VBoxContainer.new()
-	col.custom_minimum_size = Vector2(880, 0)
-	col.add_theme_constant_override("separation", 16)
-	center.add_child(col)
+	_start_col = VBoxContainer.new()
+	_start_col.custom_minimum_size = Vector2(880, 0)
+	_start_col.add_theme_constant_override("separation", 16)
+	center.add_child(_start_col)
+	var col := _start_col
 
 	var title := Label.new()
 	title.text = "Öko-Diorama 3D: Lebensräume entdecken"
@@ -545,7 +552,8 @@ func _build_hud() -> void:
 	ap_box.add_child(_amb_slider)
 
 	# 3. LINKE LEISTE (Umweltfaktor + Ereignisse + Offener Modus / Forscher-Regler)
-	var left_panel := PanelContainer.new()
+	_left_panel = PanelContainer.new()
+	var left_panel := _left_panel
 	left_panel.anchor_left = 0.0
 	left_panel.anchor_right = 0.0
 	left_panel.anchor_top = 0.0
@@ -633,7 +641,8 @@ func _build_hud() -> void:
 	_build_forscher_sliders()
 
 	# 4. RECHTE LEISTE (Challenge-Box + Live-Diagramm + Legende)
-	var right_panel := PanelContainer.new()
+	_right_panel = PanelContainer.new()
+	var right_panel := _right_panel
 	right_panel.anchor_left = 1.0
 	right_panel.anchor_right = 1.0
 	right_panel.anchor_top = 0.0
@@ -1591,6 +1600,23 @@ func _on_export_csv_pressed() -> void:
 			_csv_status_lbl.text = "CSV gespeichert:\n%s" % ProjectSettings.globalize_path(full)
 		else:
 			_csv_status_lbl.text = "Fehler beim CSV-Export."
+
+
+func _on_viewport_resized() -> void:
+	var vp := get_viewport().get_visible_rect().size
+	if vp.x <= 0.0 or vp.y <= 0.0:
+		return
+	var compact := vp.x < 1140.0
+	if _left_panel:
+		_left_panel.offset_right = 248 if compact else 286
+	if _right_panel:
+		_right_panel.offset_left = -296 if compact else -336
+	if _start_col:
+		_start_col.custom_minimum_size.x = clampf(vp.x - 72.0, 620.0, 920.0)
+	if _reflection_card:
+		_reflection_card.custom_minimum_size = Vector2(minf(680.0, vp.x - 40.0), minf(560.0, vp.y - 40.0))
+	if _foodweb_overlay:
+		_foodweb_overlay.custom_minimum_size = Vector2(minf(560.0, vp.x - 40.0), minf(420.0, vp.y - 40.0))
 
 
 func _trend_label(t: String) -> String:
