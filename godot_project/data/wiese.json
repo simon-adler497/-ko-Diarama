@@ -1,0 +1,380 @@
+{
+  "id": "wiese",
+  "name": "Wiese",
+  "emoji": "🌼",
+  "card_color": "#5DA844",
+  "sky_color": "#DCEFF7",
+  "horizon_color": "#F5F2DC",
+  "sun_color": "#FFF6DF",
+  "base_model": "res://assets/models/base_wiese.glb",
+  "ambient_audio": "res://assets/audio/ambient_wiese.wav",
+  "is_aquatic": false,
+  "subtitle_entdecker": "Gras, Wildblumen, Hase, Maus, Fuchs und Bussard auf einer sonnigen Streuwiese.",
+  "subtitle_forscher": "Offenland-Ökosystem mit Produzenten, Bestäubungs-Rückkopplung, Primär- und Sekundärkonsumenten.",
+  "merksatz_entdecker": "Auf der Wiese hängt alles zusammen: Gibt es genug feuchten Boden für Gras und Blumen, finden Hasen und Mäuse Futter – und Füchse sowie Bussarde sorgen dafür, dass nicht zu viele Pflanzenfresser alles kahlfressen.",
+  "merksatz_forscher": "Im Ökosystem Wiese bilden Gras und Wildblumen als Produzenten die Nahrungsgrundlage. Primärkonsumenten (Hase, Maus) und Sekundärkonsumenten (Fuchs, Bussard) regeln sich durch zeitversetzte Räuber-Beute-Schwankungen im dynamischen Ökosystem-Gleichgewicht.",
+  "reflection_questions_entdecker": [
+    "Was hast du beobachtet, als sich ein Wert auf der Wiese stark verändert hat?",
+    "Warum sind Räuber wie der Fuchs trotz allem wichtig für die Pflanzen auf der Wiese?"
+  ],
+  "reflection_questions_forscher": [
+    "Erkläre mithilfe von Produzenten, Primär- und Sekundärkonsumenten, warum Populationen zeitversetzt schwanken.",
+    "Welche Rolle spielt der abiotische Faktor Bodenfeuchte für das gesamte Nahrungsnetz der Wiese?"
+  ],
+  "env_factor": {
+    "id": "bodenfeuchte",
+    "name_entdecker": "Bodenfeuchte",
+    "name_forscher": "Abiotischer Faktor: Bodenfeuchte",
+    "unit": "%",
+    "initial": 65.0,
+    "optimal": 65.0,
+    "min_safe": 28.0,
+    "natural_drift_target": 62.0,
+    "natural_drift_rate": 0.035,
+    "color": "#3898C8",
+    "algal_bloom_o2_mechanic": false,
+    "description_entdecker": "Wie feucht die Erde ist. Bei Trockenheit wachsen Gras und Blumen langsamer.",
+    "description_forscher": "Steuert die Photosynthese- und Wachstumsrate der Produzenten; unter 30 % entsteht Trockenstress."
+  },
+  "species": [
+    {
+      "id": "gras_klee",
+      "name": "Gras & Klee",
+      "tier": "producer",
+      "role_entdecker": "Pflanze / Nahrung",
+      "role_forscher": "Produzent (Biomasse-Basis)",
+      "color": "#4FA83B",
+      "model": "res://assets/models/gras_klee.glb",
+      "movement": "plant",
+      "scale": 1.05,
+      "y_offset": 0.0,
+      "initial": 68.0,
+      "carrying_capacity": 100.0,
+      "max_agents": 14,
+      "pop_per_agent": 7.0,
+      "growth_rate": 0.19,
+      "decay_rate": 0.015,
+      "env_sensitivity": 0.85,
+      "eats": [],
+      "supports": [],
+      "eats_text": "Sonnenlicht, Wasser & Mineralstoffe aus dem Boden",
+      "eaten_by_text": "Feldhase, Feldmaus",
+      "fun_fact_entdecker": "Klee kann mit kleinen Helfern an seinen Wurzeln eigenen Dünger aus der Luft herstellen!",
+      "fun_fact_forscher": "Klee lebt in Symbiose mit Knöllchenbakterien, die Luftstickstoff binden und so den Wiesenboden anreichern."
+    },
+    {
+      "id": "wildblumen",
+      "name": "Wildblumen",
+      "tier": "producer",
+      "role_entdecker": "Pflanze / Blüten & Samen",
+      "role_forscher": "Produzent (Bestäubungs-Stütze)",
+      "color": "#E6A82E",
+      "model": "res://assets/models/wildblumen.glb",
+      "movement": "plant",
+      "scale": 1.05,
+      "y_offset": 0.0,
+      "initial": 56.0,
+      "carrying_capacity": 100.0,
+      "max_agents": 10,
+      "pop_per_agent": 9.0,
+      "growth_rate": 0.16,
+      "decay_rate": 0.016,
+      "env_sensitivity": 0.95,
+      "eats": [],
+      "supports": [
+        { "target": "gras_klee", "bonus": 0.06 }
+      ],
+      "eats_text": "Sonnenlicht, Wasser & Nährstoffe",
+      "eaten_by_text": "Feldmaus (Samen), unterstützt Gras & Klee durch Insektenbestäubung",
+      "fun_fact_entdecker": "Bunte Wildblumen locken Bienen und Hummeln an – so entstehen viele Samen für neue Pflanzen!",
+      "fun_fact_forscher": "Artenreiche Blühpflanzen fördern Bestäuberinsekten und stabilisieren indirekt auch das Wachstum von Klee und Gräsern."
+    },
+    {
+      "id": "feldhase",
+      "name": "Feldhase",
+      "tier": "primary",
+      "role_entdecker": "Pflanzenfresser (Beute)",
+      "role_forscher": "Primärkonsument (Herbivor)",
+      "color": "#B5814C",
+      "model": "res://assets/models/feldhase.glb",
+      "movement": "hop",
+      "scale": 1.05,
+      "y_offset": 0.0,
+      "initial": 26.0,
+      "carrying_capacity": 75.0,
+      "max_agents": 9,
+      "pop_per_agent": 3.5,
+      "growth_rate": 0.0,
+      "decay_rate": 0.056,
+      "env_sensitivity": 0.25,
+      "eats": [
+        { "target": "gras_klee", "rate": 0.11, "half_sat": 32.0, "gain": 1.08 }
+      ],
+      "eats_text": "Gras & Klee",
+      "eaten_by_text": "Fuchs",
+      "fun_fact_entdecker": "Feldhasen können im Zickzack bis zu 70 km/h schnell rennen, um dem Fuchs zu entkommen!",
+      "fun_fact_forscher": "Feldhasen sind reine Pflanzenfresser (Herbivore) mit extrem langen Hinterläufen und seitlich liegenden Augen für 360°-Rundumsicht."
+    },
+    {
+      "id": "feldmaus",
+      "name": "Feldmaus",
+      "tier": "primary",
+      "role_entdecker": "Pflanzenfresser (Beute)",
+      "role_forscher": "Primärkonsument (Samen- & Pflanzenfresser)",
+      "color": "#7E6C5D",
+      "model": "res://assets/models/feldmaus.glb",
+      "movement": "scurry",
+      "scale": 1.25,
+      "y_offset": 0.0,
+      "initial": 36.0,
+      "carrying_capacity": 95.0,
+      "max_agents": 11,
+      "pop_per_agent": 4.0,
+      "growth_rate": 0.0,
+      "decay_rate": 0.068,
+      "env_sensitivity": 0.20,
+      "eats": [
+        { "target": "gras_klee", "rate": 0.08, "half_sat": 35.0, "gain": 0.92 },
+        { "target": "wildblumen", "rate": 0.09, "half_sat": 30.0, "gain": 0.96 }
+      ],
+      "eats_text": "Gras & Wildblumen-Samen",
+      "eaten_by_text": "Fuchs, Mäusebussard",
+      "fun_fact_entdecker": "Eine Feldmaus frisst jeden Tag fast so viel, wie sie selbst wiegt – sonst friert sie!",
+      "fun_fact_forscher": "Durch ihren hohen Stoffwechsel und schnelle Fortpflanzung können Feldmäuse in günstigen Jahren echte „Mäusejahre“ mit Populationsspitzen auslösen."
+    },
+    {
+      "id": "fuchs",
+      "name": "Fuchs",
+      "tier": "secondary",
+      "role_entdecker": "Räuber",
+      "role_forscher": "Sekundärkonsument (Prädator)",
+      "color": "#D65C26",
+      "model": "res://assets/models/fuchs.glb",
+      "movement": "walk",
+      "scale": 1.05,
+      "y_offset": 0.0,
+      "initial": 8.0,
+      "carrying_capacity": 28.0,
+      "max_agents": 5,
+      "pop_per_agent": 2.0,
+      "growth_rate": 0.0,
+      "decay_rate": 0.062,
+      "env_sensitivity": 0.10,
+      "eats": [
+        { "target": "feldhase", "rate": 0.065, "half_sat": 18.0, "gain": 0.95 },
+        { "target": "feldmaus", "rate": 0.060, "half_sat": 22.0, "gain": 0.80 }
+      ],
+      "eats_text": "Feldhase, Feldmaus",
+      "eaten_by_text": "Spitzenräuber auf der Wiese",
+      "fun_fact_entdecker": "Der Fuchs hört eine Maus sogar unter hohem Gras rascheln und macht dann den berühmten „Mäusesprung“!",
+      "fun_fact_forscher": "Als anpassungsfähiger Sekundärkonsument reguliert der Rotfuchs sowohl Hasen- als auch Mäusebestände und verhindert Überweidung."
+    },
+    {
+      "id": "maeusebussard",
+      "name": "Mäusebussard",
+      "tier": "secondary",
+      "role_entdecker": "Räuber aus der Luft",
+      "role_forscher": "Sekundärkonsument (Greifvogel)",
+      "color": "#6E4B32",
+      "model": "res://assets/models/maeusebussard.glb",
+      "movement": "circle_air",
+      "scale": 1.05,
+      "y_offset": 2.8,
+      "initial": 7.0,
+      "carrying_capacity": 24.0,
+      "max_agents": 5,
+      "pop_per_agent": 2.0,
+      "growth_rate": 0.0,
+      "decay_rate": 0.058,
+      "env_sensitivity": 0.08,
+      "eats": [
+        { "target": "feldmaus", "rate": 0.095, "half_sat": 22.0, "gain": 1.04 }
+      ],
+      "eats_text": "Feldmaus",
+      "eaten_by_text": "Spitzenräuber der Luft",
+      "fun_fact_entdecker": "Der Mäusebussard kreist hoch am Himmel und sieht eine kleine Maus noch aus über 100 Metern Höhe!",
+      "fun_fact_forscher": "Spezialisierter Sekundärkonsument der offenen Kulturlandschaft; seine Bestandsentwicklung folgt zeitversetzt den Feldmaus-Zyklen."
+    }
+  ],
+  "events": [
+    {
+      "id": "duerre",
+      "name": "Dürre",
+      "kind": "disturbance",
+      "duration_days": 22.0,
+      "cooldown_days": 14.0,
+      "weather": "drought",
+      "description_entdecker": "Wochenlang fällt kein Regen. Der Boden trocknet aus und Gras & Blumen wachsen kaum noch.",
+      "description_forscher": "Anhaltender Trockenstress senkt die Bodenfeuchte drastisch und hemmt die Primärproduktion von Gras und Wildblumen.",
+      "effects": {
+        "env_delta": -32.0,
+        "env_rate": -0.65,
+        "growth_multipliers": { "gras_klee": 0.45, "wildblumen": 0.40 }
+      },
+      "prediction": {
+        "target_species": "gras_klee",
+        "question_entdecker": "Gleich passiert: Dürre! Was glaubst du, passiert als Nächstes mit Gras & Klee?",
+        "question_forscher": "Ereignis: Dürre (starker Rückgang der Bodenfeuchte). Wie entwickelt sich die Biomasse der Produzenten (Gras & Klee)?",
+        "expected_trend": "down",
+        "explanation_entdecker": "Ohne Wasser trocknen Gras und Klee aus – deshalb sinkt ihre Menge deutlich. Danach wird es auch für Hasen und Mäuse knapper!",
+        "explanation_forscher": "Der abiotische Faktor Wasser begrenzt die Photosynthese der Produzenten. Die sinkende Primärproduktion wirkt sich verzögert auf alle Konsumenten aus."
+      }
+    },
+    {
+      "id": "wiesenmahd",
+      "name": "Wiesenmahd",
+      "kind": "disturbance",
+      "duration_days": 14.0,
+      "cooldown_days": 12.0,
+      "weather": "none",
+      "description_entdecker": "Die Wiese wird gemäht! Gras und Blumen sind plötzlich kurz, Hasen und Mäuse finden weniger Futter und Verstecke.",
+      "description_forscher": "Mechanischer Eingriff reduziert die Produzenten-Biomasse schlagartig und erhöht kurzfristig den Jagddruck auf Primärkonsumenten.",
+      "effects": {
+        "pop_multipliers": { "gras_klee": 0.55, "wildblumen": 0.48 },
+        "env_delta": -6.0
+      },
+      "prediction": {
+        "target_species": "feldmaus",
+        "question_entdecker": "Gleich passiert: Wiesenmahd! Was glaubst du, passiert als Nächstes mit der Feldmaus?",
+        "question_forscher": "Ereignis: Wiesenmahd (starker Rückgang von Gras & Wildblumen). Wie reagiert die Feldmaus-Population?",
+        "expected_trend": "down",
+        "explanation_entdecker": "Nach dem Mähen gibt es viel weniger Gras und Samen – und Räuber sehen die Mäuse leichter. Deshalb sinkt die Zahl der Feldmäuse erst einmal.",
+        "explanation_forscher": "Die abrupt reduzierte Nahrungsbasis der Produzenten senkt die Überlebens- und Reproduktionsrate des Primärkonsumenten Feldmaus."
+      }
+    },
+    {
+      "id": "regenzeit",
+      "name": "Regenzeit",
+      "kind": "measure",
+      "duration_days": 18.0,
+      "cooldown_days": 10.0,
+      "weather": "rain",
+      "description_entdecker": "Warmer Sommerregen macht den Boden schön feucht. Gras und Wildblumen sprießen kräftig!",
+      "description_forscher": "Erhöhte Niederschläge regenerieren die Bodenfeuchte und steigern die Wachstumsrate der Produzenten nachhaltig.",
+      "effects": {
+        "env_delta": 26.0,
+        "env_rate": 0.65,
+        "growth_multipliers": { "gras_klee": 1.45, "wildblumen": 1.40 }
+      },
+      "prediction": {
+        "target_species": "wildblumen",
+        "question_entdecker": "Gleich passiert: Regenzeit! Was glaubst du, passiert als Nächstes mit den Wildblumen?",
+        "question_forscher": "Ereignis: Regenzeit (optimale Bodenfeuchte). Wie entwickelt sich der Bestand der Wildblumen?",
+        "expected_trend": "up",
+        "explanation_entdecker": "Mit frischem Regen können die Wildblumen kräftig wachsen und blühen – ihr Bestand steigt!",
+        "explanation_forscher": "Die optimale Wasserversorgung steigert die Primärproduktion der Wildblumen und stärkt über Bestäubung sogar Gras & Klee."
+      }
+    },
+    {
+      "id": "hasen_krankheit",
+      "name": "Hasen-Krankheit",
+      "kind": "disturbance",
+      "duration_days": 16.0,
+      "cooldown_days": 16.0,
+      "weather": "none",
+      "description_entdecker": "Eine Krankheit breitet sich unter den Feldhasen aus. Viele Hasen werden geschwächt.",
+      "description_forscher": "Ein artspezifischer Krankheitserreger reduziert den Primärkonsumenten Feldhase und wirkt sich indirekt auf Füchse und Gras aus.",
+      "effects": {
+        "pop_multipliers": { "feldhase": 0.45 }
+      },
+      "prediction": {
+        "target_species": "fuchs",
+        "question_entdecker": "Gleich passiert: Hasen-Krankheit! Was glaubst du, passiert danach mit dem Fuchs?",
+        "question_forscher": "Ereignis: Hasen-Krankheit (starker Rückgang der Feldhasen). Wie entwickelt sich die Fuchs-Population?",
+        "expected_trend": "down",
+        "explanation_entdecker": "Wenn es plötzlich viel weniger Hasen gibt, findet der Fuchs weniger Beute – seine Zahl sinkt etwas, bis er auf Mäuse ausweicht.",
+        "explanation_forscher": "Da eine Hauptbeute des Sekundärkonsumenten einbricht, sinkt der Fuchsbestand zeitversetzt, obwohl Feldmäuse einen Teil abfedern."
+      }
+    },
+    {
+      "id": "maeusejahr",
+      "name": "Mäusejahr",
+      "kind": "natural",
+      "duration_days": 18.0,
+      "cooldown_days": 16.0,
+      "weather": "none",
+      "description_entdecker": "In diesem Jahr gibt es besonders viele junge Feldmäuse auf der Wiese!",
+      "description_forscher": "Massenvermehrung (Gradation) des Primärkonsumenten Feldmaus mit deutlicher Folgereaktion bei Mäusebussard und Fuchs.",
+      "effects": {
+        "pop_deltas": { "feldmaus": 26.0 }
+      },
+      "prediction": {
+        "target_species": "maeusebussard",
+        "question_entdecker": "Gleich passiert: Mäusejahr! Was glaubst du, passiert als Nächstes mit dem Mäusebussard?",
+        "question_forscher": "Ereignis: Mäusejahr (starkes Überangebot an Feldmäusen). Wie reagiert der Sekundärkonsument Mäusebussard?",
+        "expected_trend": "up",
+        "explanation_entdecker": "Weil es plötzlich jede Menge Feldmäuse gibt, finden die Mäusebussarde reichlich Nahrung und bekommen mehr Nachwuchs – ihr Bestand steigt!",
+        "explanation_forscher": "Das hohe Beuteangebot steigert die Reproduktionsrate des spezialisierten Sekundärkonsumenten Mäusebussard zeitversetzt nach oben."
+      }
+    }
+  ],
+  "challenges": [
+    {
+      "id": "wiese_c1",
+      "title": "Gleichgewicht halten",
+      "description_entdecker": "Halte die Wiese 60 Tage lang im Gleichgewicht, sodass keine Tier- oder Pflanzenart ausstirbt.",
+      "description_forscher": "Stabilisiere das Ökosystem Wiese über 60 Simulationstage ohne Aussterben einer trophischen Ebene.",
+      "tip_entdecker": "Beobachte die Kurven in Ruhe! Wenn Gras oder Blumen sehr niedrig werden, hilft eine Regenzeit.",
+      "tip_forscher": "Achte auf die Bodenfeuchte (> 35 %) und vermeide unnötige Störungen während tiefer Populations-Täler.",
+      "goal_type": "survive_days",
+      "target_days": 60.0,
+      "min_species": 1.0,
+      "allowed_events": ["regenzeit", "wiesenmahd", "maeusejahr"],
+      "initial_overrides": {}
+    },
+    {
+      "id": "wiese_c2",
+      "title": "Dürre überstehen",
+      "description_entdecker": "An Tag 6 bricht eine starke Dürre aus! Rette die Wiese und halte alle Arten bis Tag 50 am Leben.",
+      "description_forscher": "Kompensiere eine einsetzende Dürreperiode (ab Tag 6) durch rechtzeitige Gegenmaßnahmen, sodass alle 6 Knoten bis Tag 50 überleben.",
+      "tip_entdecker": "Sobald die Bodenfeuchte stark sinkt, nutze den Button „Regenzeit“, damit Gras und Wildblumen nicht vertrocknen!",
+      "tip_forscher": "Löse „Regenzeit“ aus, sobald die Bodenfeuchte unter 40 % fällt, um den Zusammenbruch der Primärproduktion abzufedern.",
+      "goal_type": "survive_event",
+      "target_days": 50.0,
+      "min_species": 1.0,
+      "auto_event": { "event_id": "duerre", "at_day": 6.0 },
+      "allowed_events": ["regenzeit"],
+      "initial_overrides": { "env": 52.0 }
+    },
+    {
+      "id": "wiese_c3",
+      "title": "Wenn die Füchse fehlen",
+      "description_entdecker": "Auf dieser Wiese fehlen alle Füchse! Beobachte 25 Tage lang, was passiert, und beantworte dann die Forscherfrage.",
+      "description_forscher": "Untersuche ein System ohne den Sekundärkonsumenten Fuchs über 25 Tage und leite die Konsequenz für das Nahrungsnetz ab.",
+      "tip_entdecker": "Schau dir im Diagramm besonders die Linien von Feldhase und Gras & Klee an!",
+      "tip_forscher": "Vergleiche die Bestandsentwicklung der Primärkonsumenten (v. a. Feldhase) mit der Biomasse der Produzenten.",
+      "goal_type": "observe_and_answer",
+      "target_days": 25.0,
+      "min_species": 0.0,
+      "allowed_events": ["regenzeit"],
+      "initial_overrides": { "fuchs": 0.0, "feldhase": 24.0 },
+      "quiz_question": {
+        "prompt_entdecker": "Du hast 25 Tage ohne Füchse beobachtet. Was passiert auf der Wiese, wenn die Füchse fehlen?",
+        "prompt_forscher": "Welche trophische Kaskade entsteht auf der Wiese, wenn der Sekundärkonsument Fuchs vollständig fehlt?",
+        "options": [
+          {
+            "text_entdecker": "Feldhasen vermehren sich stark und fressen viel Gras & Klee weg.",
+            "text_forscher": "Der Wegfall des Räubers lässt die Primärkonsumenten (v. a. Feldhasen) stark ansteigen, was die Produzenten (Gras & Klee) übernutzt.",
+            "correct": true,
+            "feedback_entdecker": "Genau richtig beobachtet! Ohne Füchse werden es viel mehr Feldhasen – und die fressen die Wiese fast leer. Räuber schützen also indirekt die Pflanzen!",
+            "feedback_forscher": "Exakt! Durch den fehlenden Prädationsdruck wächst die Hasenpopulation stark an (Top-Down-Effekt) und dezimiert die Produzenten-Biomasse."
+          },
+          {
+            "text_entdecker": "Gras und Wildblumen wachsen viel höher als sonst.",
+            "text_forscher": "Die Produzenten-Biomasse steigt dauerhaft an, weil weniger Räuber durch das Gras laufen.",
+            "correct": false,
+            "feedback_entdecker": "Schau noch einmal aufs Diagramm: Weil niemand mehr die Hasen jagt, werden es mehr Pflanzenfresser – und die fressen das Gras eher ab.",
+            "feedback_forscher": "Nicht ganz: Der Fuchs frisst keine Pflanzen. Ohne ihn steigt der Fraßdruck der Primärkonsumenten auf Gras & Klee."
+          },
+          {
+            "text_entdecker": "Auf der Wiese ändert sich gar nichts.",
+            "text_forscher": "Das Nahrungsnetz bleibt vollständig unverändert, da Mäusebussarde alle Hasen jagen.",
+            "correct": false,
+            "feedback_entdecker": "Auf der Wiese ist alles vernetzt! Der Mäusebussard jagt vor allem Mäuse – deshalb haben die Hasen ohne Füchse plötzlich freie Bahn.",
+            "feedback_forscher": "Da der Mäusebussard auf Feldmäuse spezialisiert ist, fehlt ohne Fuchs der entscheidende Regulator für die Feldhasen."
+          }
+        ]
+      }
+    }
+  ]
+}
