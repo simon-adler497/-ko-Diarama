@@ -1,0 +1,362 @@
+{
+  "id": "stadt",
+  "name": "Stadt",
+  "emoji": "🏙️",
+  "card_color": "#5C7C99",
+  "sky_color": "#DDEAF2",
+  "horizon_color": "#F0ECE4",
+  "sun_color": "#FFF5E2",
+  "base_model": "res://assets/models/base_stadt.glb",
+  "ambient_audio": "res://assets/audio/ambient_stadt.wav",
+  "is_aquatic": false,
+  "subtitle_entdecker": "Parkgrün, Essensreste, Stadttauben, Ratten, Wanderfalken und Hauskatzen in der Stadt.",
+  "subtitle_forscher": "Urbanes Ökosystem (Kulturfolger): Zusammenspiel aus Grünflächen, menschlichem Abfall, Beutetieren und Stadträubern.",
+  "merksatz_entdecker": "Auch die Stadt ist ein Lebensraum! Weniger herumliegende Essensreste und grüne Parks sorgen ganz ohne Gewalt dafür, dass es nicht zu viele Tauben und Ratten gibt – und Wanderfalken fühlen sich wohl.",
+  "merksatz_forscher": "In urbanen Ökosystemen wirken menschliche Abfälle wie eine künstliche Nahrungsbasis für Kulturfolger (Taube, Wanderratte). Sauberkeit, Fütterungsregeln und Grünflächen regulieren Populationen nachhaltig zusammen mit Sekundärkonsumenten wie dem Wanderfalken.",
+  "reflection_questions_entdecker": [
+    "Warum hilft ein Fütterungsverbot oder Aufräumen viel besser als Schimpfen, wenn es zu viele Tauben oder Ratten gibt?",
+    "Warum sind kleine Parks („Pocket-Parks“) für Tiere und Menschen in der Stadt so wichtig?"
+  ],
+  "reflection_questions_forscher": [
+    "Erkläre, warum Essensreste als anthropogene Nahrungsbasis das Gleichgewicht urbaner Kulturfolger stören können.",
+    "Vergleiche die Wirkung von „Aufräumaktion“ und „Neuer Pocket-Park“ auf die Artenzusammensetzung in der Stadt."
+  ],
+  "env_factor": {
+    "id": "gruen_sauberkeit",
+    "name_entdecker": "Grünflächen & Sauberkeit",
+    "name_forscher": "Grünflächenanteil & Stadthygiene",
+    "unit": "%",
+    "initial": 62.0,
+    "optimal": 68.0,
+    "min_safe": 28.0,
+    "natural_drift_target": 60.0,
+    "natural_drift_rate": 0.03,
+    "color": "#4E9E66",
+    "algal_bloom_o2_mechanic": false,
+    "description_entdecker": "Mehr Grünflächen und saubere Plätze helfen Parkpflanzen und halten Abfall-Tiere im Gleichgewicht.",
+    "description_forscher": "Kombiniert urbanes Mikroklima, Vegetation und Hygiene; hohe Werte stärken Produzenten und begrenzen Abfall-Überangebote."
+  },
+  "species": [
+    {
+      "id": "parkgruen",
+      "name": "Parkgrün & Samen",
+      "tier": "producer",
+      "role_entdecker": "Pflanzen / Stadtgrün",
+      "role_forscher": "Produzent (urbane Vegetation)",
+      "color": "#55A649",
+      "model": "res://assets/models/parkgruen.glb",
+      "movement": "plant",
+      "scale": 1.0,
+      "y_offset": 0.0,
+      "initial": 62.0,
+      "carrying_capacity": 100.0,
+      "max_agents": 11,
+      "pop_per_agent": 8.0,
+      "growth_rate": 0.17,
+      "decay_rate": 0.015,
+      "env_sensitivity": 0.85,
+      "eats": [],
+      "supports": [],
+      "eats_text": "Sonnenlicht, Regen & Pflege in Parks",
+      "eaten_by_text": "Stadttaube, Wanderratte (Samen)",
+      "fun_fact_entdecker": "Stadtbäume und kleine Parks kühlen im Sommer die Luft ab – wie eine riesige natürliche Klimaanlage!",
+      "fun_fact_forscher": "Urbane Grünflächen dienen als Trittsteinbiotope, produzieren Sauerstoff und liefern natürliche Samen als Nahrungsgrundlage."
+    },
+    {
+      "id": "essensreste",
+      "name": "Essensreste / Abfall",
+      "tier": "producer",
+      "role_entdecker": "Nahrung aus Müll & Krümeln",
+      "role_forscher": "Anthropogene Nahrungsbasis (Abfall)",
+      "color": "#C98B38",
+      "model": "res://assets/models/muelltonne_essensreste.glb",
+      "movement": "plant",
+      "scale": 0.95,
+      "y_offset": 0.0,
+      "initial": 46.0,
+      "carrying_capacity": 100.0,
+      "max_agents": 9,
+      "pop_per_agent": 9.0,
+      "growth_rate": 0.225,
+      "decay_rate": 0.018,
+      "env_sensitivity": 0.15,
+      "eats": [],
+      "supports": [],
+      "eats_text": "Entsteht durch Menschen, Straßenfeste & offene Mülltonnen",
+      "eaten_by_text": "Stadttaube, Wanderratte",
+      "fun_fact_entdecker": "Jedes liegengelassene Brötchen ist für Ratten und Tauben ein schnelles Festmahl – geschlossene Mülleimer helfen sofort!",
+      "fun_fact_forscher": "Menschliche Nahrungsabfälle wirken als künstlicher Nährstoffeintrag und ermöglichen extrem hohe Bestandsdichten von Kulturfolgern."
+    },
+    {
+      "id": "stadttaube",
+      "name": "Stadttaube",
+      "tier": "primary",
+      "role_entdecker": "Allesfresser (Vogel)",
+      "role_forscher": "Primärkonsument / Kulturfolger",
+      "color": "#6F8396",
+      "model": "res://assets/models/stadttaube.glb",
+      "movement": "circle_air",
+      "scale": 1.0,
+      "y_offset": 2.2,
+      "initial": 34.0,
+      "carrying_capacity": 85.0,
+      "max_agents": 10,
+      "pop_per_agent": 4.2,
+      "growth_rate": 0.0,
+      "decay_rate": 0.046,
+      "env_sensitivity": 0.12,
+      "eats": [
+        { "target": "essensreste", "rate": 0.088, "half_sat": 28.0, "gain": 1.12 },
+        { "target": "parkgruen", "rate": 0.062, "half_sat": 35.0, "gain": 0.94 }
+      ],
+      "eats_text": "Samen aus Parks & Essensreste",
+      "eaten_by_text": "Wanderfalke, Hauskatze",
+      "fun_fact_entdecker": "Stadttauben stammen ursprünglich von Felsentauben ab – hohe Hausfassaden sind für sie wie steile Felsen!",
+      "fun_fact_forscher": "Als typischer Kulturfolger nutzt die Stadttaube Gebäude als Felsen-Ersatz; ihr Bestand hängt stark vom Fütterungs- und Abfallangebot ab."
+    },
+    {
+      "id": "wanderratte",
+      "name": "Wanderratte",
+      "tier": "primary",
+      "role_entdecker": "Allesfresser (Nagetier)",
+      "role_forscher": "Primärkonsument / Omnivor (Kulturfolger)",
+      "color": "#78695F",
+      "model": "res://assets/models/wanderratte.glb",
+      "movement": "scurry",
+      "scale": 1.1,
+      "y_offset": 0.0,
+      "initial": 26.0,
+      "carrying_capacity": 85.0,
+      "max_agents": 9,
+      "pop_per_agent": 4.0,
+      "growth_rate": 0.0,
+      "decay_rate": 0.062,
+      "env_sensitivity": 0.12,
+      "eats": [
+        { "target": "essensreste", "rate": 0.11, "half_sat": 26.0, "gain": 1.08 },
+        { "target": "parkgruen", "rate": 0.045, "half_sat": 38.0, "gain": 0.72 }
+      ],
+      "eats_text": "Essensreste / Abfall & Samen",
+      "eaten_by_text": "Hauskatze",
+      "fun_fact_entdecker": "Wanderratten sind extrem schlau, können super schwimmen und leben in großen Familien-Gruppen!",
+      "fun_fact_forscher": "Hoch anpassungsfähiger Allesfresser mit hoher Reproduktionsrate bei großem Abfallangebot."
+    },
+    {
+      "id": "wanderfalke",
+      "name": "Wanderfalke",
+      "tier": "secondary",
+      "role_entdecker": "Räuber aus der Luft",
+      "role_forscher": "Sekundärkonsument (urbaner Greifvogel)",
+      "color": "#3C536B",
+      "model": "res://assets/models/wanderfalke.glb",
+      "movement": "circle_air",
+      "scale": 1.05,
+      "y_offset": 3.2,
+      "initial": 7.0,
+      "carrying_capacity": 22.0,
+      "max_agents": 5,
+      "pop_per_agent": 1.8,
+      "growth_rate": 0.0,
+      "decay_rate": 0.044,
+      "env_sensitivity": 0.10,
+      "eats": [
+        { "target": "stadttaube", "rate": 0.072, "half_sat": 22.0, "gain": 1.16 }
+      ],
+      "eats_text": "Stadttaube",
+      "eaten_by_text": "Spitzenräuber am Stadthimmel",
+      "fun_fact_entdecker": "Der Wanderfalke ist das schnellste Tier der Welt: Im Sturzflug erreicht er über 300 km/h!",
+      "fun_fact_forscher": "Brütet heute auf Kirchtürmen und Hochhäusern und wirkt als natürlicher Regulator für Stadttauben-Bestände."
+    },
+    {
+      "id": "hauskatze",
+      "name": "Hauskatze",
+      "tier": "secondary",
+      "role_entdecker": "Räuber am Boden",
+      "role_forscher": "Sekundärkonsument (Freigänger-Prädator)",
+      "color": "#D4813B",
+      "model": "res://assets/models/hauskatze.glb",
+      "movement": "walk",
+      "scale": 1.05,
+      "y_offset": 0.0,
+      "initial": 8.0,
+      "carrying_capacity": 24.0,
+      "max_agents": 5,
+      "pop_per_agent": 2.0,
+      "growth_rate": 0.0,
+      "decay_rate": 0.048,
+      "env_sensitivity": 0.08,
+      "eats": [
+        { "target": "wanderratte", "rate": 0.066, "half_sat": 20.0, "gain": 1.05 },
+        { "target": "stadttaube", "rate": 0.024, "half_sat": 24.0, "gain": 0.85 }
+      ],
+      "eats_text": "Wanderratte, Stadttaube",
+      "eaten_by_text": "Räuber in Höfen & Parks",
+      "fun_fact_entdecker": "Katzen laufen auf Samtpfoten fast völlig lautlos und sehen selbst in der Dämmerung noch erstaunlich gut!",
+      "fun_fact_forscher": "Als opportunistischer Sekundärkonsument jagt die Hauskatze im Siedlungsraum Kleinsäuger und Vögel."
+    }
+  ],
+  "events": [
+    {
+      "id": "fuetterungsverbot",
+      "name": "Fütterungsverbot",
+      "kind": "measure",
+      "duration_days": 20.0,
+      "cooldown_days": 12.0,
+      "weather": "none",
+      "description_entdecker": "Auf den Plätzen wird kein Brot mehr für Tauben gestreut. Weniger Essensreste liegen herum!",
+      "description_forscher": "Begrenzung des anthropogenen Nahrungsangebots reduziert Essensreste nachhaltig und reguliert Stadttauben ohne Gewalt.",
+      "effects": {
+        "env_delta": 10.0,
+        "pop_multipliers": { "essensreste": 0.48 },
+        "growth_multipliers": { "essensreste": 0.42, "stadttaube": 0.72 }
+      },
+      "prediction": {
+        "target_species": "stadttaube",
+        "question_entdecker": "Gleich passiert: Fütterungsverbot! Was glaubst du, passiert als Nächstes mit den Stadttauben?",
+        "question_forscher": "Maßnahme: Fütterungsverbot (Rückgang der Essensreste). Wie entwickelt sich der Stadttauben-Bestand?",
+        "expected_trend": "down",
+        "explanation_entdecker": "Weil weniger Brot und Essensreste herumliegen, ziehen weniger Tauben nach und bekommen weniger Küken – der Bestand sinkt sanft!",
+        "explanation_forscher": "Durch die Reduktion der künstlichen Nahrungsbasis pendelt sich der Primärkonsument Stadttaube auf einem niedrigeren Niveau ein."
+      }
+    },
+    {
+      "id": "aufraeumaktion",
+      "name": "Große Aufräumaktion",
+      "kind": "measure",
+      "duration_days": 18.0,
+      "cooldown_days": 12.0,
+      "weather": "none",
+      "description_entdecker": "Schulklassen und Bürger sammeln Müll ein und stellen sichere Deckel-Mülleimer auf!",
+      "description_forscher": "Verbesserung der Stadthygiene entzieht Wanderratten die Hauptnahrungsquelle und steigert die Lebensqualität.",
+      "effects": {
+        "env_delta": 18.0,
+        "pop_multipliers": { "essensreste": 0.44 },
+        "growth_multipliers": { "essensreste": 0.50 }
+      },
+      "prediction": {
+        "target_species": "wanderratte",
+        "question_entdecker": "Gleich passiert: Große Aufräumaktion! Was passiert als Nächstes mit den Wanderratten?",
+        "question_forscher": "Maßnahme: Große Aufräumaktion (starker Rückgang der Essensreste). Wie reagiert die Wanderratten-Population?",
+        "expected_trend": "down",
+        "explanation_entdecker": "Ohne offene Essensreste finden die Ratten viel weniger Futter – deshalb sinkt ihre Zahl deutlich!",
+        "explanation_forscher": "Die Reduktion der anthropogenen Nahrungsbasis senkt direkt die Tragfähigkeit für Wanderratten."
+      }
+    },
+    {
+      "id": "hitzewelle",
+      "name": "Hitzewelle",
+      "kind": "disturbance",
+      "duration_days": 18.0,
+      "cooldown_days": 14.0,
+      "weather": "heat",
+      "description_entdecker": "Heißer Asphalt heizt die ganze Stadt auf! Ohne genug Schatten vertrocknet das Parkgrün.",
+      "description_forscher": "Städtischer Wärmeinseleffekt verursacht starken Trockenstress für die urbane Vegetation (Parkgrün).",
+      "effects": {
+        "env_delta": -24.0,
+        "env_rate": -0.45,
+        "growth_multipliers": { "parkgruen": 0.42 }
+      },
+      "prediction": {
+        "target_species": "parkgruen",
+        "question_entdecker": "Gleich passiert: Hitzewelle in der Stadt! Was passiert als Nächstes mit dem Parkgrün?",
+        "question_forscher": "Ereignis: Hitzewelle (Wärmeinseleffekt). Wie entwickelt sich das Parkgrün?",
+        "expected_trend": "down",
+        "explanation_entdecker": "Zwischen den heißen Häusern trocknen Rasen und Sträucher schnell aus – deshalb geht das Parkgrün zurück.",
+        "explanation_forscher": "Hitze- und Trockenstress hemmen die Primärproduktion in städtischen Grünanlagen deutlich."
+      }
+    },
+    {
+      "id": "stadtfest",
+      "name": "Stadtfest (viel Müll)",
+      "kind": "disturbance",
+      "duration_days": 18.0,
+      "cooldown_days": 14.0,
+      "weather": "none",
+      "description_entdecker": "Großes Straßenfest! Überall bleiben Pommes, Becher und Essensreste liegen.",
+      "description_forscher": "Massiver kurzfristiger Eintrag von Nahrungsabfällen erhöht das Futterangebot für Wanderratten und Stadttauben sprunghaft.",
+      "effects": {
+        "env_delta": -16.0,
+        "pop_deltas": { "essensreste": 42.0 },
+        "growth_multipliers": { "essensreste": 1.65 }
+      },
+      "prediction": {
+        "target_species": "wanderratte",
+        "question_entdecker": "Gleich passiert: Stadtfest mit viel liegengebliebenem Essen! Was passiert mit den Wanderratten?",
+        "question_forscher": "Ereignis: Stadtfest (stark erhöhtes Abfall-Nahrungsangebot). Wie entwickelt sich die Wanderratten-Population?",
+        "expected_trend": "up",
+        "explanation_entdecker": "Bei so vielen Essensresten finden die Ratten überall Futter und vermehren sich rasch!",
+        "explanation_forscher": "Der plötzliche Überschuss an leicht verfügbarer Nahrung steigert die Reproduktionsrate der Wanderratte deutlich."
+      }
+    },
+    {
+      "id": "pocket_park",
+      "name": "Neuer Pocket-Park",
+      "kind": "measure",
+      "duration_days": 22.0,
+      "cooldown_days": 12.0,
+      "weather": "none",
+      "description_entdecker": "Ein grauer Parkplatz wird zum grünen Mini-Park mit Sträuchern, Blumen und kühlem Schatten!",
+      "description_forscher": "Entsiegelung und Neuanlage urbaner Grünflächen verbessern das Mikroklima und stärken die Produzentenbasis.",
+      "effects": {
+        "env_delta": 24.0,
+        "env_rate": 0.45,
+        "pop_deltas": { "parkgruen": 24.0 },
+        "growth_multipliers": { "parkgruen": 1.48 }
+      },
+      "prediction": {
+        "target_species": "parkgruen",
+        "question_entdecker": "Gleich passiert: Ein neuer Pocket-Park wird angelegt! Was passiert mit Parkgrün & Samen?",
+        "question_forscher": "Maßnahme: Neuer Pocket-Park (Entsiegelung & Bepflanzung). Wie entwickelt sich das Parkgrün?",
+        "expected_trend": "up",
+        "explanation_entdecker": "Durch die neuen Pflanzen und Bäume gibt es sofort viel mehr Parkgrün und Samen – und die Stadt bleibt kühler!",
+        "explanation_forscher": "Die erhöhte Grünfläche vergrößert direkt die urbane Produzenten-Biomasse und verbessert den abiotischen Faktor."
+      }
+    }
+  ],
+  "challenges": [
+    {
+      "id": "stadt_c1",
+      "title": "Tauben natürlich regulieren",
+      "description_entdecker": "Es gibt viel zu viele Stadttauben (über 55)! Senke ihren Bestand ganz ohne Gewalt auf höchstens 34 und halte ihn 20 Tage lang stabil.",
+      "description_forscher": "Reguliere eine überhöhte Stadttauben-Population (> 55) durch natürliche Maßnahmen (ohne Aussterben) dauerhaft auf ≤ 34 über 20 Tage.",
+      "tip_entdecker": "Nutze „Fütterungsverbot“ und „Große Aufräumaktion“ – weniger Essensreste senken die Taubenzahl ganz natürlich!",
+      "tip_forscher": "Begrenze die anthropogene Nahrungsbasis (Essensreste) durch Fütterungsverbot und Hygiene, während Wanderfalken den Bestand mitregulieren.",
+      "goal_type": "regulate_species",
+      "target_days": 20.0,
+      "min_species": 1.0,
+      "regulate_target_species": "stadttaube",
+      "regulate_max_value": 34.0,
+      "allowed_events": ["fuetterungsverbot", "aufraeumaktion", "pocket_park"],
+      "initial_overrides": { "stadttaube": 58.0, "essensreste": 72.0 }
+    },
+    {
+      "id": "stadt_c2",
+      "title": "Stadtfest ohne Rattenexplosion",
+      "description_entdecker": "An Tag 5 startet das große Stadtfest! Verhindere bis Tag 45, dass es über 42 Wanderratten werden – und lasse keine Art aussterben.",
+      "description_forscher": "Fange den Abfall-Eintrag des Stadtfests (Tag 5) ab, sodass die Wanderratten-Population bis Tag 45 unter 42 bleibt und alle Knoten überleben.",
+      "tip_entdecker": "Sobald der Müll vom Stadtfest liegt, starte schnell die „Große Aufräumaktion“ und bei Bedarf ein „Fütterungsverbot“!",
+      "tip_forscher": "Entziehe den Kulturfolgern sofort nach dem Stadtfest das Abfall-Überangebot über Aufräumaktion und Fütterungsverbot.",
+      "goal_type": "survive_event",
+      "target_days": 45.0,
+      "min_species": 1.0,
+      "auto_event": { "event_id": "stadtfest", "at_day": 5.0 },
+      "max_species_limits": { "wanderratte": 42.0 },
+      "allowed_events": ["aufraeumaktion", "fuetterungsverbot", "pocket_park"],
+      "initial_overrides": { "wanderratte": 24.0 }
+    },
+    {
+      "id": "stadt_c3",
+      "title": "Grünen Park anlegen & Balance halten",
+      "description_entdecker": "Die Stadt ist grau und trocken. Lege einen „Neuen Pocket-Park“ an und halte dann alle Arten 45 Tage lang im Gleichgewicht!",
+      "description_forscher": "Werte das urbane Ökosystem durch einen Pocket-Park auf und stabilisiere alle 6 biologischen Knoten für 45 Tage.",
+      "tip_entdecker": "Klicke zuerst auf „Neuer Pocket-Park“! Falls zwischendurch zu viel Müll entsteht, hilft die Aufräumaktion.",
+      "tip_forscher": "Nach der Entsiegelung (Pocket-Park) sorgt ausgewogene Hygiene für stabile Bestände auf allen Trophieebenen.",
+      "goal_type": "survive_days",
+      "target_days": 45.0,
+      "min_species": 1.0,
+      "required_event": "pocket_park",
+      "allowed_events": ["pocket_park", "aufraeumaktion", "fuetterungsverbot"],
+      "initial_overrides": { "env": 36.0, "parkgruen": 30.0 }
+    }
+  ]
+}

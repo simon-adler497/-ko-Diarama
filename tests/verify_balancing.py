@@ -233,6 +233,35 @@ def verify_habitat(hid: str) -> bool:
             ok = False
         print(f"    - {ev['name']:24s} -> {tid:14s}: {v0:5.1f} -> {v1:5.1f} ({rel*100:+5.1f}%) [{match_str}]")
 
+    # 3. Spezialcheck Gewässer: Überdüngung -> Umkippen ohne Rettung vs. Rettung mit Belüftung + Schilf-Ufer
+    if hid == "gewaesser":
+        unmit = SimMirror(hab, {"env": 68.0, "algen": 36.0})
+        unmit.run_days(4.0)
+        unmit.trigger_event("ueberduengung")
+        min_o2_unmit = 100.0
+        for _ in range(46):
+            unmit.run_days(1.0)
+            min_o2_unmit = min(min_o2_unmit, unmit.env_value)
+        saved = SimMirror(hab, {"env": 68.0, "algen": 36.0})
+        saved.run_days(4.0)
+        saved.trigger_event("ueberduengung")
+        saved.run_days(3.0)
+        saved.trigger_event("belueftung")
+        saved.trigger_event("schilf_ufer")
+        min_o2_saved = 100.0
+        for d in range(43):
+            saved.run_days(1.0)
+            if d == 14:
+                saved.trigger_event("belueftung")
+            min_o2_saved = min(min_o2_saved, saved.env_value)
+        umkippen_ok = (min_o2_unmit < 35.0) and (min_o2_saved > 40.0)
+        if not umkippen_ok:
+            ok = False
+        print(
+            f"  Umkippen-Mechanik: ohne Hilfe min O2={min_o2_unmit:.1f}% (<35%), "
+            f"mit Rettung min O2={min_o2_saved:.1f}% (>40%) [{'OK' if umkippen_ok else 'FAIL'}]"
+        )
+
     return ok
 
 

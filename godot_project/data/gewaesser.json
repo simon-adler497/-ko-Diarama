@@ -1,0 +1,398 @@
+{
+  "id": "gewaesser",
+  "name": "Gewässer (Teich)",
+  "emoji": "💧",
+  "card_color": "#2E8BC0",
+  "sky_color": "#D4EEF7",
+  "horizon_color": "#E4F3EC",
+  "sun_color": "#F5FBFF",
+  "base_model": "res://assets/models/base_gewaesser.glb",
+  "ambient_audio": "res://assets/audio/ambient_gewaesser.wav",
+  "is_aquatic": true,
+  "subtitle_entdecker": "Algen, Wasserpflanzen, Wasserflöhe, Rotaugen, Hechte und Graureiher im klaren Teich.",
+  "subtitle_forscher": "Limnisches Ökosystem mit Sauerstoff-Haushalt (O₂), Eutrophierung (Algenblüte) und Gefahr des Umkippens.",
+  "merksatz_entdecker": "Im Teich ist Sauerstoff (O₂) lebenswichtig! Zu viel Dünger lässt Algen explosionsartig wachsen – das Wasser wird grün, die Algen sterben ab und verbrauchen den Sauerstoff. Wasserpflanzen und Frischwasser retten den Teich!",
+  "merksatz_forscher": "Übermäßiger Nährstoffeintrag (Eutrophierung) löst eine Algenblüte aus. Die Wassertrübung hemmt Unterwasserpflanzen, und Destruenten verbrauchen beim Abbau abgestorbener Algen den gelösten Sauerstoff (O₂) – das Gewässer droht umzukippen.",
+  "reflection_questions_entdecker": [
+    "Warum gefährdet zu viel Dünger am Ende die Fische im Teich, obwohl Algen doch Pflanzen sind?",
+    "Welche Maßnahmen haben im Teich am besten geholfen, das Wasser klar und sauerstoffreich zu halten?"
+  ],
+  "reflection_questions_forscher": [
+    "Beschreibe die einzelnen Schritte vom Düngereintrag (Eutrophierung) bis zum Sauerstoffmangel (Umkippen des Gewässers).",
+    "Welche ökologische Funktion übernehmen Wasserpflanzen und Schilf-Ufer für den O₂-Haushalt und die Wasserqualität?"
+  ],
+  "env_factor": {
+    "id": "sauerstoff_o2",
+    "name_entdecker": "Sauerstoff (O₂)",
+    "name_forscher": "Gelöster Sauerstoff (O₂-Gehalt)",
+    "unit": "%",
+    "initial": 74.0,
+    "optimal": 74.0,
+    "min_safe": 36.0,
+    "natural_drift_target": 74.0,
+    "natural_drift_rate": 0.05,
+    "color": "#2495D4",
+    "algal_bloom_o2_mechanic": true,
+    "description_entdecker": "Fische atmen Sauerstoff aus dem Wasser. Bei einer starken Algenblüte sinkt O₂ gefährlich ab!",
+    "description_forscher": "Abiotischer Schlüsselfaktor im Teich: Wasserpflanzen produzieren O₂; absterbende Algenblüten zehren O₂ (Gefahr des Umkippens unter 35 %)."
+  },
+  "species": [
+    {
+      "id": "algen",
+      "name": "Algen",
+      "tier": "producer",
+      "role_entdecker": "Winzige Wasserpflanzen / Nahrung",
+      "role_forscher": "Produzent (Phytoplankton / Algen)",
+      "color": "#64BD44",
+      "model": "res://assets/models/algencluster.glb",
+      "movement": "plant",
+      "scale": 0.95,
+      "y_offset": -0.22,
+      "initial": 34.0,
+      "carrying_capacity": 100.0,
+      "max_agents": 11,
+      "pop_per_agent": 9.0,
+      "growth_rate": 0.195,
+      "decay_rate": 0.018,
+      "env_sensitivity": 1.15,
+      "eats": [],
+      "supports": [],
+      "eats_text": "Sonnenlicht & Nährstoffe im Wasser",
+      "eaten_by_text": "Wasserfloh-Schwarm, Rotauge",
+      "fun_fact_entdecker": "Ein paar Algen sind super Futter für Wasserflöhe – aber zu viele Algen färben den Teich wie Erbsensuppe!",
+      "fun_fact_forscher": "Bei Überdüngung (Eutrophierung) vermehren sich Algen massenhaft, trüben das Wasser und lösen beim Absterben starke O₂-Zehrung aus."
+    },
+    {
+      "id": "wasserpflanzen",
+      "name": "Wasserpflanzen",
+      "tier": "producer",
+      "role_entdecker": "Sauerstoff-Spender (Schilf/Wasserpest)",
+      "role_forscher": "Produzent (Makrophyten / O₂-Quelle)",
+      "color": "#278A52",
+      "model": "res://assets/models/wasserpflanzen.glb",
+      "movement": "plant",
+      "scale": 1.05,
+      "y_offset": -1.55,
+      "initial": 64.0,
+      "carrying_capacity": 100.0,
+      "max_agents": 11,
+      "pop_per_agent": 8.0,
+      "growth_rate": 0.155,
+      "decay_rate": 0.015,
+      "env_sensitivity": 0.90,
+      "eats": [],
+      "supports": [],
+      "eats_text": "Sonnenlicht durch klares Wasser & Mineralstoffe",
+      "eaten_by_text": "Kleinfisch / Rotauge",
+      "fun_fact_entdecker": "Unter Wasser siehst du an der Wasserpest in der Sonne manchmal winzige silberne Sauerstoff-Bläschen aufsteigen!",
+      "fun_fact_forscher": "Unterwasserpflanzen produzieren durch Photosynthese gelösten Sauerstoff und binden überschüssige Nährstoffe im Teich."
+    },
+    {
+      "id": "wasserfloh",
+      "name": "Wasserfloh-Schwarm",
+      "tier": "primary",
+      "role_entdecker": "Algenfresser (Mini-Krebs)",
+      "role_forscher": "Primärkonsument (Zooplankton / Filtrierer)",
+      "color": "#E0A458",
+      "model": "res://assets/models/wasserfloh_schwarm.glb",
+      "movement": "swim_swarm",
+      "scale": 1.05,
+      "y_offset": -0.65,
+      "initial": 36.0,
+      "carrying_capacity": 90.0,
+      "max_agents": 9,
+      "pop_per_agent": 4.5,
+      "growth_rate": 0.0,
+      "decay_rate": 0.048,
+      "env_sensitivity": 0.35,
+      "aquatic_breather": true,
+      "eats": [
+        { "target": "algen", "rate": 0.105, "half_sat": 22.0, "gain": 1.24 }
+      ],
+      "eats_text": "Algen",
+      "eaten_by_text": "Kleinfisch / Rotauge",
+      "fun_fact_entdecker": "Wasserflöhe sind gar keine Insekten, sondern winzige Krebse – sie filtern wie Mini-Staubsauger Algen aus dem Wasser!",
+      "fun_fact_forscher": "Als filtrierendes Zooplankton halten Wasserflöhe (Daphnien) das Phytoplankton in Schach und sichern klares Wasser."
+    },
+    {
+      "id": "rotauge",
+      "name": "Kleinfisch / Rotauge",
+      "tier": "primary",
+      "role_entdecker": "Friedfisch (Beute)",
+      "role_forscher": "Primär-/Sekundärkonsument (Friedfisch)",
+      "color": "#DE5D3A",
+      "model": "res://assets/models/rotauge.glb",
+      "movement": "swim_mid",
+      "scale": 1.1,
+      "y_offset": -0.82,
+      "initial": 28.0,
+      "carrying_capacity": 75.0,
+      "max_agents": 9,
+      "pop_per_agent": 3.8,
+      "growth_rate": 0.0,
+      "decay_rate": 0.048,
+      "env_sensitivity": 0.85,
+      "aquatic_breather": true,
+      "eats": [
+        { "target": "algen", "rate": 0.042, "half_sat": 28.0, "gain": 0.82 },
+        { "target": "wasserpflanzen", "rate": 0.064, "half_sat": 32.0, "gain": 0.95 },
+        { "target": "wasserfloh", "rate": 0.022, "half_sat": 26.0, "gain": 0.95 }
+      ],
+      "eats_text": "Algen, Wasserpflanzen & Wasserflöhe",
+      "eaten_by_text": "Hecht, Graureiher",
+      "fun_fact_entdecker": "Das Rotauge heißt so wegen seiner leuchtend roten Augen – es schwimmt am liebsten im Schwarm!",
+      "fun_fact_forscher": "Als Allesfresser verknüpft das Rotauge Produzenten und Zooplankton mit den großen Raubfischen; bei niedrigem O₂ erstickt es rasch."
+    },
+    {
+      "id": "hecht",
+      "name": "Hecht",
+      "tier": "secondary",
+      "role_entdecker": "Raubfisch im Teich",
+      "role_forscher": "Sekundärkonsument (Unterwasser-Prädator)",
+      "color": "#4A7844",
+      "model": "res://assets/models/hecht.glb",
+      "movement": "swim_mid",
+      "scale": 1.15,
+      "y_offset": -0.95,
+      "initial": 7.5,
+      "carrying_capacity": 22.0,
+      "max_agents": 5,
+      "pop_per_agent": 1.8,
+      "growth_rate": 0.0,
+      "decay_rate": 0.044,
+      "env_sensitivity": 0.95,
+      "aquatic_breather": true,
+      "eats": [
+        { "target": "rotauge", "rate": 0.078, "half_sat": 20.0, "gain": 1.08 }
+      ],
+      "eats_text": "Kleinfisch / Rotauge",
+      "eaten_by_text": "Graureiher (junge Hechte)",
+      "fun_fact_entdecker": "Der Hecht steht wie ein grüner Pfeil getarnt zwischen den Wasserpflanzen und schießt blitzschnell vor!",
+      "fun_fact_forscher": "Lauerjäger und Schlüsselräuber im Teich; hält Friedfische in Balance, sodass genug Wasserflöhe die Algen kurz halten."
+    },
+    {
+      "id": "graureiher",
+      "name": "Graureiher",
+      "tier": "secondary",
+      "role_entdecker": "Räuber am Ufer",
+      "role_forscher": "Tertiär-/Sekundärkonsument (Ufer-Prädator)",
+      "color": "#6F8394",
+      "model": "res://assets/models/graureiher.glb",
+      "movement": "shore_patrol",
+      "scale": 1.05,
+      "y_offset": 0.18,
+      "initial": 5.5,
+      "carrying_capacity": 16.0,
+      "max_agents": 4,
+      "pop_per_agent": 1.6,
+      "growth_rate": 0.0,
+      "decay_rate": 0.042,
+      "env_sensitivity": 0.08,
+      "aquatic_breather": false,
+      "eats": [
+        { "target": "rotauge", "rate": 0.052, "half_sat": 22.0, "gain": 1.14 },
+        { "target": "hecht", "rate": 0.020, "half_sat": 10.0, "gain": 0.85 }
+      ],
+      "eats_text": "Kleinfische & junge Hechte",
+      "eaten_by_text": "Spitzenräuber am Teichufer",
+      "fun_fact_entdecker": "Der Graureiher steht oft minutenlang stocksteif wie eine Statue am Ufer, bis ein Fisch vorbeischwimmt!",
+      "fun_fact_forscher": "Atmet Luft (unabhängig vom O₂-Gehalt des Wassers), reagiert aber sofort, wenn Fischbestände durch Umkippen einbrechen."
+    }
+  ],
+  "events": [
+    {
+      "id": "ueberduengung",
+      "name": "Überdüngung (Dünger)",
+      "kind": "disturbance",
+      "duration_days": 22.0,
+      "cooldown_days": 14.0,
+      "weather": "none",
+      "description_entdecker": "Dünger von Feldern fließt in den Teich! Algen wuchern sofort, das Wasser wird grün und trüb – bald droht O₂-Mangel!",
+      "description_forscher": "Massiver Nährstoffeintrag (Eutrophierung) verursacht eine starke Algenblüte, Trübung und zeitversetzten Sauerstoffschwund.",
+      "effects": {
+        "nutrient_delta": 68.0,
+        "nutrient_rate": 1.4,
+        "pop_deltas": { "algen": 34.0 },
+        "growth_multipliers": { "algen": 1.85 }
+      },
+      "prediction": {
+        "target_species": "algen",
+        "question_entdecker": "Gleich passiert: Überdüngung im Teich! Was glaubst du, passiert zuerst mit den Algen?",
+        "question_forscher": "Ereignis: Überdüngung (starker Nährstoffeintrag). Wie reagiert zunächst der Algen-Bestand?",
+        "expected_trend": "up",
+        "explanation_entdecker": "Durch den Dünger wachsen die Algen rasant an und färben das Wasser grün! Pass auf den Sauerstoff (O₂) auf – danach droht der Teich umzukippen!",
+        "explanation_forscher": "Die Eutrophierung löst eine explosionsartige Algenblüte aus. Durch die Trübung und den anschließenden Algenabbau sinkt O₂ stark ab."
+      }
+    },
+    {
+      "id": "belueftung",
+      "name": "Belüftung / Frischwasser",
+      "kind": "measure",
+      "duration_days": 18.0,
+      "cooldown_days": 10.0,
+      "weather": "aeration",
+      "description_entdecker": "Frisches Wasser plätschert in den Teich und wirbelt Sauerstoffbläschen ein – Algen werden verdünnt!",
+      "description_forscher": "Mechanische Belüftung und Frischwasserzufuhr heben den O₂-Gehalt schnell an und spülen überschüssige Nährstoffe aus.",
+      "effects": {
+        "env_delta": 24.0,
+        "env_rate": 1.25,
+        "nutrient_delta": -38.0,
+        "pop_multipliers": { "algen": 0.62 },
+        "growth_multipliers": { "algen": 0.62 }
+      },
+      "prediction": {
+        "target_species": "algen",
+        "question_entdecker": "Gleich passiert: Belüftung & Frischwasser! Was glaubst du, passiert mit den Algen im Teich?",
+        "question_forscher": "Maßnahme: Belüftung / Frischwasser (Verdünnung & Nährstoff-Austrag). Wie reagiert die Algen-Biomasse?",
+        "expected_trend": "down",
+        "explanation_entdecker": "Frischwasser spült Nährstoffe und Algen aus, sodass die Algen zurückgehen, das Wasser klarer wird und der Sauerstoff (O₂) steigt!",
+        "explanation_forscher": "Die Frischwasserzufuhr reduziert Nährstoffe und Phytoplankton-Dichte und stabilisiert gleichzeitig den O₂-Gehalt für Fische."
+      }
+    },
+    {
+      "id": "niedrigwasser",
+      "name": "Niedrigwasser",
+      "kind": "disturbance",
+      "duration_days": 18.0,
+      "cooldown_days": 14.0,
+      "weather": "drought",
+      "description_entdecker": "Durch lange Sommerhitze sinkt der Wasserstand und das Wasser erwärmt sich – warmes Wasser hält weniger Sauerstoff!",
+      "description_forscher": "Erhöhte Wassertemperatur verringert die O₂-Löslichkeit im Wasser und begünstigt Algenwachstum.",
+      "effects": {
+        "env_delta": -20.0,
+        "env_rate": -0.55,
+        "nutrient_delta": 18.0,
+        "pop_multipliers": { "wasserpflanzen": 0.78 },
+        "growth_multipliers": { "algen": 1.35, "wasserpflanzen": 0.45 }
+      },
+      "prediction": {
+        "target_species": "wasserpflanzen",
+        "question_entdecker": "Gleich passiert: Niedrigwasser & Hitze! Was passiert als Nächstes mit den Wasserpflanzen?",
+        "question_forscher": "Ereignis: Niedrigwasser (Erwärmung & steigende Trübung). Wie entwickeln sich die Wasserpflanzen?",
+        "expected_trend": "down",
+        "explanation_entdecker": "Bei Niedrigwasser und trübem Wasser bekommen die Unterwasserpflanzen weniger Licht und Platz – ihr Bestand sinkt.",
+        "explanation_forscher": "Die Kombination aus Erwärmung, Nährstoffkonzentration und Algen-Beschattung reduziert die Makrophyten-Biomasse."
+      }
+    },
+    {
+      "id": "schilf_ufer",
+      "name": "Schilf-Ufer anlegen",
+      "kind": "measure",
+      "duration_days": 22.0,
+      "cooldown_days": 12.0,
+      "weather": "none",
+      "description_entdecker": "Am Ufer werden Schilf und Unterwasserpflanzen gepflanzt! Sie filtern Dünger raus und produzieren Sauerstoff.",
+      "description_forscher": "Ufer- und Makrophyten-Bepflanzung entzieht dem Wasser überschüssige Nährstoffe, steigert die O₂-Produktion und hemmt Algen.",
+      "effects": {
+        "env_delta": 12.0,
+        "env_rate": 0.65,
+        "nutrient_delta": -32.0,
+        "pop_deltas": { "wasserpflanzen": 24.0 },
+        "pop_multipliers": { "algen": 0.76 },
+        "growth_multipliers": { "wasserpflanzen": 1.45 }
+      },
+      "prediction": {
+        "target_species": "wasserpflanzen",
+        "question_entdecker": "Gleich passiert: Ein Schilf-Ufer wird angelegt! Was passiert mit den Wasserpflanzen?",
+        "question_forscher": "Maßnahme: Schilf-Ufer & Wasserpflanzen anlegen. Wie entwickelt sich der Wasserpflanzen-Bestand?",
+        "expected_trend": "up",
+        "explanation_entdecker": "Die neuen Pflanzen wachsen kräftig, filtern überschüssigen Dünger aus dem Wasser und liefern frischen Sauerstoff!",
+        "explanation_forscher": "Die gestärkte Makrophyten-Zone stabilisiert den O₂-Haushalt und konkurriert erfolgreich mit Algen um Nährstoffe."
+      }
+    },
+    {
+      "id": "ueberfischung",
+      "name": "Überfischung (Hecht)",
+      "kind": "disturbance",
+      "duration_days": 16.0,
+      "cooldown_days": 16.0,
+      "weather": "none",
+      "description_entdecker": "Zu viele Hechte werden aus dem Teich geangelt! Plötzlich fehlt der wichtigste Unterwasser-Räuber.",
+      "description_forscher": "Starkes Abfischen des Sekundärkonsumenten Hecht löst eine trophische Kaskade bis zu Wasserflöhen und Algen aus.",
+      "effects": {
+        "pop_multipliers": { "hecht": 0.12 },
+        "growth_multipliers": { "rotauge": 1.15 }
+      },
+      "prediction": {
+        "target_species": "rotauge",
+        "question_entdecker": "Gleich passiert: Überfischung beim Hecht! Was glaubst du, passiert danach mit den Kleinfischen (Rotaugen)?",
+        "question_forscher": "Ereignis: Überfischung (starker Rückgang des Hechts). Wie reagiert der Kleinfisch-Bestand (Rotauge)?",
+        "expected_trend": "up",
+        "explanation_entdecker": "Weil plötzlich viel weniger Hechte jagen, vermehren sich die Rotaugen stark – und fressen dann leider auch mehr Wasserflöhe weg!",
+        "explanation_forscher": "Ohne den Räuber Hecht steigt die Rotaugen-Population (Top-Down-Kaskade), wodurch der Fraßdruck auf Wasserflöhe zunimmt."
+      }
+    }
+  ],
+  "challenges": [
+    {
+      "id": "gewaesser_c1",
+      "title": "Teich vor dem Umkippen retten!",
+      "description_entdecker": "An Tag 4 fließt Dünger in den Teich! Eine Algenblüte droht – halte den Sauerstoff (O₂) bis Tag 50 über 40 % und rette alle Arten!",
+      "description_forscher": "Verhindere nach einer Eutrophierung (Tag 4) das Umkippen des Gewässers: Halte O₂ > 40 % und alle 6 Arten bis Tag 50 stabil.",
+      "tip_entdecker": "Sobald der Dünger drin ist, nutze „Belüftung / Frischwasser“ und „Schilf-Ufer anlegen“, um Algen zu bremsen und O₂ oben zu halten!",
+      "tip_forscher": "Kombiniere sofortige Belüftung (O₂-Rettung) mit Schilf-Ufer (Nährstoffbindung), bevor die Algenblüte den Sauerstoff aufzehrt.",
+      "goal_type": "survive_event",
+      "target_days": 50.0,
+      "min_species": 1.0,
+      "min_env": 40.0,
+      "min_env_grace_day": 2.0,
+      "auto_event": { "event_id": "ueberduengung", "at_day": 4.0 },
+      "allowed_events": ["belueftung", "schilf_ufer"],
+      "initial_overrides": { "env": 68.0, "algen": 36.0 }
+    },
+    {
+      "id": "gewaesser_c2",
+      "title": "60 Tage klares Wasser & Balance",
+      "description_entdecker": "Halte das Wasser 60 Tage lang klar (O₂ über 45 %) und alle 6 Teich-Arten im Gleichgewicht.",
+      "description_forscher": "Sichere 60 Tage lang eine stabile Wasserqualität (O₂ > 45 %) und das Gleichgewicht aller trophischen Ebenen im Teich.",
+      "tip_entdecker": "Wenn die Algen zu stark werden oder O₂ sinkt, helfen „Schilf-Ufer anlegen“ und „Belüftung“.",
+      "tip_forscher": "Halte Makrophyten (Wasserpflanzen) und Zooplankton (Wasserflöhe) stark, um eine Algenblüte dauerhaft zu verhindern.",
+      "goal_type": "survive_days",
+      "target_days": 60.0,
+      "min_species": 1.0,
+      "min_env": 45.0,
+      "allowed_events": ["belueftung", "schilf_ufer"],
+      "initial_overrides": {}
+    },
+    {
+      "id": "gewaesser_c3",
+      "title": "Folgen der Überfischung beim Hecht",
+      "description_entdecker": "Der Hecht wurde stark überfischt! Beobachte 24 Tage lang, was mit Rotaugen, Wasserflöhen und Algen passiert, und löse die Frage.",
+      "description_forscher": "Analysiere 24 Tage lang die trophische Kaskade nach Überfischung des Hechts und schütze den Teich mit passenden Maßnahmen.",
+      "tip_entdecker": "Achte im Diagramm auf die Kette: wenig Hechte → mehr Rotaugen → weniger Wasserflöhe → mehr Algen!",
+      "tip_forscher": "Verfolge den Top-Down-Effekt vom Sekundärkonsumenten Hecht über Friedfische und Zooplankton bis zum Phytoplankton (Algen).",
+      "goal_type": "observe_and_answer",
+      "target_days": 24.0,
+      "min_species": 1.0,
+      "allowed_events": ["belueftung", "schilf_ufer"],
+      "initial_overrides": { "hecht": 1.8, "rotauge": 32.0 },
+      "quiz_question": {
+        "prompt_entdecker": "Was passiert im Teich, wenn fast alle Hechte weggefischt werden?",
+        "prompt_forscher": "Welche mehrstufige trophische Kaskade entsteht durch starke Überfischung des Hechts?",
+        "options": [
+          {
+            "text_entdecker": "Es gibt mehr Kleinfische (Rotaugen) → sie fressen viele Wasserflöhe → deshalb wachsen mehr Algen und das Wasser wird trüber!",
+            "text_forscher": "Rotaugen vermehren sich → Wasserflöhe (Zooplankton) nehmen ab → Algen wachsen stärker, was die Wasserqualität gefährdet.",
+            "correct": true,
+            "feedback_entdecker": "Genau richtig erkannt! Der Hecht hilft also indirekt dabei, den Teich klar zu halten – alles im Nahrungsnetz hängt zusammen!",
+            "feedback_forscher": "Exakt! Durch die Top-Down-Kaskade sorgt der Raubfisch Hecht indirekt für klares Wasser (Biomanipulation)."
+          },
+          {
+            "text_entdecker": "Ohne Hechte wird das Wasser sofort kristallklar, weil keine Raubfische mehr schwimmen.",
+            "text_forscher": "Der Wegfall des Hechts senkt die Algen-Biomasse direkt ab.",
+            "correct": false,
+            "feedback_entdecker": "Genau umgekehrt: Ohne Hechte werden es mehr Kleinfische, die die nützlichen algenfressenden Wasserflöhe wegfressen!",
+            "feedback_forscher": "Nicht ganz: Der Hecht frisst keine Wasserflöhe, sondern Rotaugen. Fehlen Hechte, steigen Rotaugen und sinken die algenfressenden Wasserflöhe."
+          },
+          {
+            "text_entdecker": "Die Graureiher schwimmen plötzlich unter Wasser und fressen die Algen.",
+            "text_forscher": "Graureiher wechseln von Fischen auf Phytoplankton als Hauptnahrung.",
+            "correct": false,
+            "feedback_entdecker": "Graureiher sind Fischjäger am Ufer – sie fressen keine Algen, sondern fangen vor allem die vielen Rotaugen.",
+            "feedback_forscher": "Graureiher bleiben Sekundär-/Tertiärkonsumenten am Ufer und können die fehlende Zooplankton-Kontrolle nicht direkt ersetzen."
+          }
+        ]
+      }
+    }
+  ]
+}

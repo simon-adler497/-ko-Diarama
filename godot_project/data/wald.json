@@ -1,0 +1,384 @@
+{
+  "id": "wald",
+  "name": "Wald",
+  "emoji": "🌲",
+  "card_color": "#3C7D46",
+  "sky_color": "#D4E8DF",
+  "horizon_color": "#E6EFE0",
+  "sun_color": "#F5F2DC",
+  "base_model": "res://assets/models/base_wald.glb",
+  "ambient_audio": "res://assets/audio/ambient_wald.wav",
+  "is_aquatic": false,
+  "subtitle_entdecker": "Büsche, Eicheln, Reh, Wildschwein, Wolf und Luchs im geheimnisvollen Mischwald.",
+  "subtitle_forscher": "Wald-Ökosystem mit Totholz-Dynamik, Mastjahren und direkter Nahrungskonkurrenz zwischen Wolf und Luchs.",
+  "merksatz_entdecker": "Im gesunden Wald mit Totholz und vielen Eicheln finden Rehe und Wildschweine genug Futter. Wolf und Luchs teilen sich die gleiche Beute – deshalb dürfen nie zu viele Bäume abgeholzt werden!",
+  "merksatz_forscher": "Totholz und Destruenten (Zersetzer) sichern die Nährstoffversorgung der Wald-Produzenten. Wolf und Luchs stehen als Sekundärkonsumenten in Nahrungskonkurrenz um Reh und Wildschwein; Mastjahre und Winter erzeugen starke Bestandszyklen.",
+  "reflection_questions_entdecker": [
+    "Warum stehen Wolf und Luchs im Wald in einem Wettstreit um Nahrung?",
+    "Was verändert sich im Wald, wenn ein Mastjahr besonders viele Eicheln bringt?"
+  ],
+  "reflection_questions_forscher": [
+    "Erkläre am Beispiel von Wolf und Luchs, was man in der Biologie unter Nahrungskonkurrenz versteht.",
+    "Welche Bedeutung haben Totholz und Zersetzer (Destruenten) für die Stabilität des Ökosystems Wald?"
+  ],
+  "env_factor": {
+    "id": "waldgesundheit",
+    "name_entdecker": "Waldgesundheit & Totholz",
+    "name_forscher": "Waldgesundheit / Totholz (Destruenten-Basis)",
+    "unit": "%",
+    "initial": 68.0,
+    "optimal": 68.0,
+    "min_safe": 30.0,
+    "natural_drift_target": 65.0,
+    "natural_drift_rate": 0.03,
+    "color": "#4E8C44",
+    "algal_bloom_o2_mechanic": false,
+    "description_entdecker": "Totholz ist Lebensraum für Pilze und Käfer, die den Waldboden fruchtbar halten.",
+    "description_forscher": "Maß für Strukturvielfalt und Destruenten-Aktivität; Totholz speichert Wasser und liefert Nährstoffe für Produzenten."
+  },
+  "species": [
+    {
+      "id": "waldbuesche",
+      "name": "Waldbüsche & Farn",
+      "tier": "producer",
+      "role_entdecker": "Pflanze / Unterholz",
+      "role_forscher": "Produzent (Strauch- & Krautschicht)",
+      "color": "#3F8C3D",
+      "model": "res://assets/models/waldbuesche_farn.glb",
+      "movement": "plant",
+      "scale": 1.05,
+      "y_offset": 0.0,
+      "initial": 66.0,
+      "carrying_capacity": 100.0,
+      "max_agents": 13,
+      "pop_per_agent": 7.5,
+      "growth_rate": 0.18,
+      "decay_rate": 0.015,
+      "env_sensitivity": 0.80,
+      "eats": [],
+      "supports": [],
+      "eats_text": "Sonnenlicht, Waldboden-Nährstoffe & Regen",
+      "eaten_by_text": "Reh, Wildschwein",
+      "fun_fact_entdecker": "Farne gehören zu den ältesten Pflanzen der Erde – sie wuchsen schon zur Zeit der Dinosaurier!",
+      "fun_fact_forscher": "Die Strauch- und Krautschicht nutzt das gefilterte Licht unter dem Kronendach und bietet Primärkonsumenten Nahrung und Deckung."
+    },
+    {
+      "id": "eicheln",
+      "name": "Eichen / Eicheln",
+      "tier": "producer",
+      "role_entdecker": "Baumfrüchte / Nahrung",
+      "role_forscher": "Produzent (Baumschicht & Früchte)",
+      "color": "#9B6D38",
+      "model": "res://assets/models/eiche_eicheln.glb",
+      "movement": "plant",
+      "scale": 1.05,
+      "y_offset": 0.0,
+      "initial": 60.0,
+      "carrying_capacity": 100.0,
+      "max_agents": 10,
+      "pop_per_agent": 9.0,
+      "growth_rate": 0.22,
+      "decay_rate": 0.015,
+      "env_sensitivity": 0.78,
+      "eats": [],
+      "supports": [
+        { "target": "waldbuesche", "bonus": 0.04 }
+      ],
+      "eats_text": "Sonnenlicht, Wasser & Humus aus Totholz",
+      "eaten_by_text": "Wildschwein, Reh",
+      "fun_fact_entdecker": "Alle paar Jahre wirft eine Eiche riesige Mengen Eicheln ab – das nennt man ein „Mastjahr“!",
+      "fun_fact_forscher": "Eicheln sind energiereiche Früchte. In Mastjahren steigt die Nahrungsverfügbarkeit für Wildschweine und Rehe sprunghaft an."
+    },
+    {
+      "id": "reh",
+      "name": "Reh",
+      "tier": "primary",
+      "role_entdecker": "Pflanzenfresser (Beute)",
+      "role_forscher": "Primärkonsument (Herbivor)",
+      "color": "#C27E46",
+      "model": "res://assets/models/reh.glb",
+      "movement": "walk",
+      "scale": 0.95,
+      "y_offset": 0.0,
+      "initial": 28.0,
+      "carrying_capacity": 72.0,
+      "max_agents": 8,
+      "pop_per_agent": 4.0,
+      "growth_rate": 0.0,
+      "decay_rate": 0.055,
+      "env_sensitivity": 0.28,
+      "eats": [
+        { "target": "waldbuesche", "rate": 0.10, "half_sat": 32.0, "gain": 0.98 },
+        { "target": "eicheln", "rate": 0.055, "half_sat": 34.0, "gain": 0.82 }
+      ],
+      "eats_text": "Waldbüsche, junge Triebe, Farn & Eicheln",
+      "eaten_by_text": "Wolf, Luchs",
+      "fun_fact_entdecker": "Rehe sind echte Feinschmecker: Sie knabbern am liebsten die zartesten Knospen und Blätter!",
+      "fun_fact_forscher": "Als selektiver Primärkonsument beeinflusst das Reh die Naturverjüngung des Waldes; bei zu hohen Beständen entsteht Verbiss."
+    },
+    {
+      "id": "wildschwein",
+      "name": "Wildschwein",
+      "tier": "primary",
+      "role_entdecker": "Allesfresser (Beute)",
+      "role_forscher": "Primärkonsument / Omnivor",
+      "color": "#614D40",
+      "model": "res://assets/models/wildschwein.glb",
+      "movement": "walk",
+      "scale": 0.95,
+      "y_offset": 0.0,
+      "initial": 26.0,
+      "carrying_capacity": 70.0,
+      "max_agents": 8,
+      "pop_per_agent": 4.0,
+      "growth_rate": 0.0,
+      "decay_rate": 0.056,
+      "env_sensitivity": 0.25,
+      "eats": [
+        { "target": "eicheln", "rate": 0.088, "half_sat": 30.0, "gain": 1.06 },
+        { "target": "waldbuesche", "rate": 0.055, "half_sat": 36.0, "gain": 0.80 }
+      ],
+      "eats_text": "Eicheln, Wurzeln, Waldbüsche & Bodenkleintiere",
+      "eaten_by_text": "Wolf, Luchs (junge Wildschweine)",
+      "fun_fact_entdecker": "Wildschweine wühlen mit ihrer starken Schnauze den Waldboden um und helfen so sogar jungen Bäumen beim Keimen!",
+      "fun_fact_forscher": "Als Allesfresser (Omnivor) profitiert das Wildschwein stark von Eichel-Mastjahren und lockert durch Wühlen den Waldboden."
+    },
+    {
+      "id": "wolf",
+      "name": "Wolf",
+      "tier": "secondary",
+      "role_entdecker": "Räuber im Rudel",
+      "role_forscher": "Sekundärkonsument (Nahrungskonkurrent zum Luchs)",
+      "color": "#6B747E",
+      "model": "res://assets/models/wolf.glb",
+      "movement": "walk",
+      "scale": 1.0,
+      "y_offset": 0.0,
+      "initial": 7.0,
+      "carrying_capacity": 22.0,
+      "max_agents": 5,
+      "pop_per_agent": 1.8,
+      "growth_rate": 0.0,
+      "decay_rate": 0.052,
+      "env_sensitivity": 0.12,
+      "eats": [
+        { "target": "reh", "rate": 0.052, "half_sat": 20.0, "gain": 1.04 },
+        { "target": "wildschwein", "rate": 0.054, "half_sat": 20.0, "gain": 1.04 }
+      ],
+      "eats_text": "Reh, junge Wildschweine",
+      "eaten_by_text": "Spitzenräuber (Konkurrenz mit Luchs)",
+      "fun_fact_entdecker": "Wölfe leben in Familien-Rudeln und können in einer Nacht über 50 Kilometer durch den Wald laufen!",
+      "fun_fact_forscher": "Hetzjäger im Rudel; teilt sich die Beute mit dem Luchs (interspezifische Nahrungskonkurrenz) und reguliert Schalenwild."
+    },
+    {
+      "id": "luchs",
+      "name": "Luchs",
+      "tier": "secondary",
+      "role_entdecker": "Räuber (Pinselohr-Katze)",
+      "role_forscher": "Sekundärkonsument (Ansitzjäger, Konkurrenz zum Wolf)",
+      "color": "#CC8844",
+      "model": "res://assets/models/luchs.glb",
+      "movement": "walk",
+      "scale": 1.0,
+      "y_offset": 0.0,
+      "initial": 6.5,
+      "carrying_capacity": 20.0,
+      "max_agents": 5,
+      "pop_per_agent": 1.8,
+      "growth_rate": 0.0,
+      "decay_rate": 0.050,
+      "env_sensitivity": 0.18,
+      "eats": [
+        { "target": "reh", "rate": 0.064, "half_sat": 19.0, "gain": 1.12 },
+        { "target": "wildschwein", "rate": 0.042, "half_sat": 22.0, "gain": 0.96 }
+      ],
+      "eats_text": "Reh, junge Wildschweine",
+      "eaten_by_text": "Spitzenräuber (Konkurrenz mit Wolf)",
+      "fun_fact_entdecker": "Der Luchs hat kleine schwarze Haarpinsel auf den Ohren und hört damit ein Reh noch aus mehreren hundert Metern!",
+      "fun_fact_forscher": "Einzelgängerischer Ansitzjäger mit Vorliebe für Rehe; steht mit dem Wolf in Nahrungskonkurrenz um dieselben Primärkonsumenten."
+    }
+  ],
+  "events": [
+    {
+      "id": "strenger_winter",
+      "name": "Strenger Winter",
+      "kind": "disturbance",
+      "duration_days": 20.0,
+      "cooldown_days": 14.0,
+      "weather": "snow",
+      "description_entdecker": "Tiefer Schnee bedeckt den Waldboden. Rehe und Wildschweine finden kaum Futter und frieren.",
+      "description_forscher": "Starker abiotischer Kältestress hemmt die Produzenten und erhöht den Energiebedarf der Primärkonsumenten.",
+      "effects": {
+        "env_delta": -16.0,
+        "growth_multipliers": { "waldbuesche": 0.45, "eicheln": 0.45 },
+        "decay_multipliers": { "reh": 1.45, "wildschwein": 1.38 }
+      },
+      "prediction": {
+        "target_species": "reh",
+        "question_entdecker": "Gleich passiert: Strenger Winter! Was glaubst du, passiert als Nächstes mit den Rehen?",
+        "question_forscher": "Ereignis: Strenger Winter (Nahrungsknappheit & Kältestress). Wie entwickelt sich die Reh-Population?",
+        "expected_trend": "down",
+        "explanation_entdecker": "Unter dem tiefen Schnee finden die Rehe nur schwer Blätter und Knospen – deshalb sinkt ihr Bestand im strengen Winter.",
+        "explanation_forscher": "Der erhöhte Energiebedarf bei gleichzeitig eingeschränktem Nahrungsangebot senkt die Überlebensrate der Primärkonsumenten."
+      }
+    },
+    {
+      "id": "mastjahr",
+      "name": "Mastjahr (viele Eicheln)",
+      "kind": "measure",
+      "duration_days": 22.0,
+      "cooldown_days": 14.0,
+      "weather": "none",
+      "description_entdecker": "Die Eichen tragen riesige Mengen Eicheln! Ein Festmahl für Wildschweine und Rehe.",
+      "description_forscher": "Synchronisierte Vollmast der Eichen lässt die Nahrungsressource Eicheln und die Primärkonsumenten stark anwachsen.",
+      "effects": {
+        "pop_deltas": { "eicheln": 30.0 },
+        "growth_multipliers": { "eicheln": 1.55, "wildschwein": 1.28 }
+      },
+      "prediction": {
+        "target_species": "wildschwein",
+        "question_entdecker": "Gleich passiert: Mastjahr mit vielen Eicheln! Was passiert als Nächstes mit den Wildschweinen?",
+        "question_forscher": "Ereignis: Mastjahr (Massenangebot an Eicheln). Wie reagiert der Bestand der Wildschweine?",
+        "expected_trend": "up",
+        "explanation_entdecker": "Eicheln sind das Lieblingsfutter der Wildschweine! Weil es so viel Futter gibt, überleben viele Frischlinge und der Bestand steigt.",
+        "explanation_forscher": "Das hohe Energieangebot steigert die Reproduktionsrate des Omnivoren Wildschwein und stützt zeitversetzt auch Wolf und Luchs."
+      }
+    },
+    {
+      "id": "sturm_totholz",
+      "name": "Sturm & Totholz",
+      "kind": "measure",
+      "duration_days": 18.0,
+      "cooldown_days": 12.0,
+      "weather": "rain",
+      "description_entdecker": "Alte Bäume fallen um und bleiben als wertvolles Totholz liegen – das macht den Wald gesünder und lockt neue Pflanzen!",
+      "description_forscher": "Windwurf schafft Lichtungen und Totholz: Destruenten setzen Nährstoffe frei und fördern die Strauchschicht nachhaltig.",
+      "effects": {
+        "env_delta": 24.0,
+        "env_rate": 0.45,
+        "growth_multipliers": { "waldbuesche": 1.45, "eicheln": 1.25 }
+      },
+      "prediction": {
+        "target_species": "waldbuesche",
+        "question_entdecker": "Gleich passiert: Sturm & Totholz (mehr Licht und fruchtbare Erde). Was passiert mit Waldbüschen & Farn?",
+        "question_forscher": "Ereignis: Sturm & Totholz (Lichtungen & Nährstofffreisetzung durch Destruenten). Wie reagieren Waldbüsche & Farn?",
+        "expected_trend": "up",
+        "explanation_entdecker": "Durch die Lichtungen fällt mehr Sonne auf den Boden und Totholz düngt die Erde – Waldbüsche und Farn wachsen kräftig!",
+        "explanation_forscher": "Erhöhte Lichtverfügbarkeit und Nährstoffmineralisierung durch Destruenten lassen die Biomasse der Kraut- und Strauchschicht ansteigen."
+      }
+    },
+    {
+      "id": "holzeinschlag",
+      "name": "Holzeinschlag",
+      "kind": "disturbance",
+      "duration_days": 18.0,
+      "cooldown_days": 14.0,
+      "weather": "none",
+      "description_entdecker": "Viele große Eichen werden gefällt und abtransportiert. Die Waldgesundheit sinkt und es fehlen Eicheln.",
+      "description_forscher": "Intensiver Holzeinschlag reduziert Eichen-Biomasse und Totholz-Anteil deutlich und stört das gesamte Wald-Nahrungsnetz.",
+      "effects": {
+        "env_delta": -26.0,
+        "pop_multipliers": { "eicheln": 0.50, "waldbuesche": 0.72 }
+      },
+      "prediction": {
+        "target_species": "eicheln",
+        "question_entdecker": "Gleich passiert: Starker Holzeinschlag! Was glaubst du, passiert mit Eichen / Eicheln?",
+        "question_forscher": "Ereignis: Holzeinschlag (Entnahme alter Eichen & Totholzverlust). Wie entwickelt sich die Ressource Eichen / Eicheln?",
+        "expected_trend": "down",
+        "explanation_entdecker": "Wenn viele alte Eichen gefällt werden, gibt es sofort viel weniger Eicheln – und der Wald braucht lange, bis neue Bäume wachsen.",
+        "explanation_forscher": "Der direkte Verlust an Produzenten-Biomasse und die geringere Waldgesundheit senken die Eichel-Verfügbarkeit nachhaltig."
+      }
+    },
+    {
+      "id": "wilderei",
+      "name": "Wilderei / Bejagung",
+      "kind": "disturbance",
+      "duration_days": 14.0,
+      "cooldown_days": 16.0,
+      "weather": "none",
+      "description_entdecker": "Wölfe und Luchse werden illegal gejagt. Es bleiben plötzlich deutlich weniger Räuber im Wald.",
+      "description_forscher": "Starkes Eingreifen dezimiert die Sekundärkonsumenten Wolf und Luchs und schwächt den Prädationsdruck auf das Wild.",
+      "effects": {
+        "pop_multipliers": { "wolf": 0.42, "luchs": 0.42 }
+      },
+      "prediction": {
+        "target_species": "reh",
+        "question_entdecker": "Gleich passiert: Wilderei trifft Wolf und Luchs! Was glaubst du, passiert danach mit den Rehen?",
+        "question_forscher": "Ereignis: Wilderei (starker Verlust von Wolf & Luchs). Wie reagiert die Reh-Population auf den sinkenden Jagddruck?",
+        "expected_trend": "up",
+        "explanation_entdecker": "Wenn plötzlich viel weniger Wölfe und Luchse jagen, überleben mehr Rehe – ihr Bestand steigt spürbar an!",
+        "explanation_forscher": "Durch den reduzierten Top-Down-Prädationsdruck wächst die Primärkonsumenten-Population (Reh) deutlich an."
+      }
+    }
+  ],
+  "challenges": [
+    {
+      "id": "wald_c1",
+      "title": "Wolf, Luchs & Beute in Balance",
+      "description_entdecker": "Halte Wolf, Luchs, Rehe, Wildschweine und Pflanzen 60 Tage lang im Gleichgewicht.",
+      "description_forscher": "Erhalte trotz direkter Nahrungskonkurrenz zwischen Wolf und Luchs alle 6 Arten 60 Tage lang stabil im Gleichgewicht.",
+      "tip_entdecker": "Wenn die Eicheln oder Büsche knapp werden, kannst du mit „Mastjahr“ oder „Sturm & Totholz“ nachhelfen!",
+      "tip_forscher": "Achte auf eine stabile Waldgesundheit (> 45 %) und stütze bei Beuteknappheit die Produzentenbasis.",
+      "goal_type": "survive_days",
+      "target_days": 60.0,
+      "min_species": 1.0,
+      "allowed_events": ["mastjahr", "sturm_totholz"],
+      "initial_overrides": {}
+    },
+    {
+      "id": "wald_c2",
+      "title": "Strengen Winter abfedern",
+      "description_entdecker": "An Tag 6 zieht ein strenger Winter auf! Hilf dem Wald, damit bis Tag 50 keine Art ausstirbt.",
+      "description_forscher": "Kompensiere einen einsetzenden strengen Winter (Tag 6) durch geeignete Wald-Maßnahmen ohne Artenverlust bis Tag 50.",
+      "tip_entdecker": "Nutze rechtzeitig „Mastjahr (viele Eicheln)“ und „Sturm & Totholz“, damit Rehe und Wildschweine genug Reserven haben!",
+      "tip_forscher": "Stärke die Nahrungsbasis (Eicheln/Büsche) und Totholz-Gesundheit, um die winterliche Mortalität abzufedern.",
+      "goal_type": "survive_event",
+      "target_days": 50.0,
+      "min_species": 1.0,
+      "auto_event": { "event_id": "strenger_winter", "at_day": 6.0 },
+      "allowed_events": ["mastjahr", "sturm_totholz"],
+      "initial_overrides": { "env": 54.0, "eicheln": 46.0 }
+    },
+    {
+      "id": "wald_c3",
+      "title": "Mastjahr beobachten & erklären",
+      "description_entdecker": "Löse das Ereignis „Mastjahr (viele Eicheln)“ aus, beobachte 22 Tage lang und beantworte die Forscherfrage!",
+      "description_forscher": "Starte ein Eichel-Mastjahr (mit Vorhersage-Stopp), verfolge 22 Tage lang die Kaskade durch das Nahrungsnetz und werte deine Beobachtung aus.",
+      "tip_entdecker": "Klicke links auf „Mastjahr (viele Eicheln)“ und schau, wie sich erst Wildschweine und Rehe und später Wolf und Luchs entwickeln.",
+      "tip_forscher": "Achte auf die zeitliche Verzögerung zwischen Produzenten-Peak, Primärkonsumenten-Anstieg und Räuber-Reaktion.",
+      "goal_type": "observe_and_answer",
+      "target_days": 22.0,
+      "min_species": 1.0,
+      "required_event": "mastjahr",
+      "allowed_events": ["mastjahr", "sturm_totholz"],
+      "initial_overrides": {},
+      "quiz_question": {
+        "prompt_entdecker": "Was hast du nach dem Mastjahr mit besonders vielen Eicheln beobachtet?",
+        "prompt_forscher": "Welche Kettenreaktion (Bottom-Up-Effekt) löst ein Eichel-Mastjahr im Wald-Nahrungsnetz aus?",
+        "options": [
+          {
+            "text_entdecker": "Erst werden es mehr Wildschweine und Rehe – und etwas später profitieren auch Wolf und Luchs.",
+            "text_forscher": "Das erhöhte Produzenten-Angebot lässt zunächst Wildschweine und Rehe anwachsen, was zeitversetzt die Sekundärkonsumenten stärkt.",
+            "correct": true,
+            "feedback_entdecker": "Super beobachtet! Mehr Nahrung am Anfang der Nahrungskette wandert Schritt für Schritt nach oben bis zu Wolf und Luchs.",
+            "feedback_forscher": "Richtig! Ein typischer Bottom-Up-Effekt: Eine starke Produzentenbasis hebt zeitversetzt alle höheren Trophieebenen an."
+          },
+          {
+            "text_entdecker": "Die Wölfe und Luchse fressen direkt die Eicheln und werden sofort doppelt so viele.",
+            "text_forscher": "Sekundärkonsumenten wechseln direkt auf Eicheln als Hauptnahrung.",
+            "correct": false,
+            "feedback_entdecker": "Wölfe und Luchse sind Fleischfresser – sie fressen keine Eicheln, sondern profitieren erst, wenn mehr Wildschweine und Rehe da sind.",
+            "feedback_forscher": "Wolf und Luchs sind obligate Karnivore (Sekundärkonsumenten) und nutzen Eicheln nur indirekt über ihre Beutetiere."
+          },
+          {
+            "text_entdecker": "Wildschweine verschwinden aus dem Wald, weil zu viele Eicheln liegen.",
+            "text_forscher": "Ein Nahrungsüberschuss führt zum Aussterben der Primärkonsumenten.",
+            "correct": false,
+            "feedback_entdecker": "Im Gegenteil: Eicheln sind das Lieblingsfutter der Wildschweine – im Mastjahr geht es ihnen besonders gut!",
+            "feedback_forscher": "Schau ins Diagramm: Durch das Überangebot an energiereichen Eicheln steigt der Wildschwein-Bestand deutlich an."
+          }
+        ]
+      }
+    }
+  ]
+}
